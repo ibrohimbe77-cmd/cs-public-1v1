@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CS 1v1 uzz — дуэль 1 на 1 в Counter-Strike 2</title>
-<meta name="description" content="CS 1v1 с uzz: бросай вызов на дуэль 1 на 1 в CS2. Выбери карту (aim_map, Dust II, Mirage, awp_lego_2), оружие и время — заявка придёт в Telegram.">
+<meta name="description" content="CS 1v1 с uzz: дуэли 1 на 1 и тренировки по CS2. Выбери карту (aim_map, Dust II, Mirage, awp_lego_2), оружие и время — заявка придёт в Telegram.">
 <meta name="keywords" content="cs 1v1, cs2 1v1, 1 на 1 кс, дуэль cs2, uzz, aim_map, awp_lego_2">
 <meta name="google-site-verification" content="Vl3b0i7ZYAmgTCKrDvCJavuj4ykcgKK52w4DhaNwLiI" />
 <link rel="canonical" href="https://ibrohimbe77-cmd.github.io/cs-public-1v1/">
@@ -66,6 +66,7 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
   </a>
   <nav class="nav" aria-label="Главное меню">
     <a href="#home">Главная</a>
+    <a href="#training">Тренировки</a>
     <a href="#rules">Правила</a>
     <a href="#maps">Карты</a>
     <a class="cta" href="#challenge">Бросить вызов</a>
@@ -89,6 +90,7 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
 <aside class="side" aria-label="Меню">
   <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
   <a href="#challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>Заявка 1×1</a>
+  <a href="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.8 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg>Тренировки</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
   <a href="#maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карты</a>
   <div class="who"><strong>uzz</strong>Хозяин сайта</div>
@@ -165,9 +167,10 @@ textarea{min-height:90px;resize:vertical}
 @media(max-width:600px){.form{grid-template-columns:1fr}}
 </style>
 <section class="card" id="challenge">
-  <h2>Заявка на дуэль 1×1</h2>
+  <h2>Заявка uzz</h2>
   <p class="sub">Заполни форму, и заявка придёт к uzz. uzz ответит тебе в Discord, Telegram или Steam.</p>
   <form class="form" id="form" novalidate>
+    <div class="f wide"><span id="kindL" style="font-weight:500">Что хочешь</span><div class="pills" role="radiogroup" aria-labelledby="kindL" id="kindPills"></div></div>
     <div class="f"><label for="nick">Твой код дружбы в CS2</label><input id="nick" name="nick" maxlength="20" required autocomplete="off" spellcheck="false" placeholder="Например: ABCDE-FGHJ" inputmode="latin" aria-describedby="nickErr" style="letter-spacing:.05em"><small class="bad" id="nickErr" hidden></small>
       <details class="how"><summary>Где найти код дружбы?</summary><ol><li>Запусти CS2 и оставайся в главном меню.</li><li>Справа открой панель друзей (значок человечков вверху справа).</li><li>Нажми <b>«Добавить друга»</b> (человечек с плюсом).</li><li>Вверху окна будет <b>«Ваш код дружбы»</b> вида <code>ABCDE-FGHJ</code>. Нажми на значок копирования рядом с ним.</li><li>Вставь код в это поле (Ctrl+V).</li></ol></details></div>
     <div class="f"><span id="ctL" style="font-weight:500">Как с тобой связаться</span>
@@ -209,6 +212,24 @@ textarea{min-height:90px;resize:vertical}
 .map p{margin:2px 0 0;color:var(--mute);font-size:15px}
 footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:center;padding:10px 0 30px}
 </style>
+<style>
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.plan{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:18px;background:var(--glass)!important;border:1px solid var(--line)}
+.plan.hot{border:2px solid var(--gold);box-shadow:0 0 30px rgba(245,194,75,.15)}
+.plan h3{font-size:22px}.plan .price{font-family:"Russo One",sans-serif;font-size:34px;color:var(--gold);white-space:nowrap}
+.plan .price small{font-family:Rubik,sans-serif;font-size:15px;color:var(--mute)}
+.plan ul{margin:0;padding-inline-start:18px;color:var(--mute)}.plan li{margin:3px 0}
+.plan .btn{margin-top:auto}
+.tag{align-self:flex-start;background:var(--gold);color:#2b1d00;font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px}
+.pay{margin-top:18px;color:var(--mute);font-size:15px}
+</style>
+<section class="card" id="training">
+  <h2>Тренировки с uzz</h2>
+  <p class="sub">Хочешь играть сильнее? Выбери формат, отправь заявку, и uzz напишет тебе в Telegram, когда и как оплатить.</p>
+  <div class="plans" id="plans"></div>
+  <p class="pay">Оплата после подтверждения: uzz пришлёт реквизиты (Click, Payme или перевод на карту). Деньги на сайте не списываются.</p>
+</section>
+
 <section class="card" id="rules">
   <h2>Правила дуэли</h2>
   <p class="sub">Простые правила, чтобы было честно и весело</p>
@@ -271,6 +292,16 @@ requestAnimationFrame(tick);
 const TG_TOKEN='9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4',TG_CHAT='7735769803';
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+const PLANS=[
+ {id:'duel',name:'Дуэль 1×1',price:0,unit:'',tag:'',items:['Сыграем на выбранной карте','Демо матча в подарок']},
+ {id:'demo',name:'Разбор демо',price:30000,unit:'за демо',tag:'',items:['Пришли демо своей игры','uzz разберёт ошибки голосом','Советы по прицелу и позициям']},
+ {id:'coach',name:'Тренировка 1 час',price:50000,unit:'за час',tag:'Популярно',items:['Аим, спреи, позиции','Дуэли с разбором после','Упражнения на неделю']},
+ {id:'pack',name:'Пакет 5 тренировок',price:200000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']}];
+const fmtPrice=v=>v?v.toLocaleString('ru-RU')+' сум':'Бесплатно';
+$('#plans').innerHTML=PLANS.map(p=>`<article class="plan${p.tag==='Популярно'?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.price?'Записаться':'Бросить вызов'}</a></article>`).join('');
+$('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${i===0?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
+const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
+$('#plans').addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r)r.checked=true});
 /* validation */
 const CT={
  Telegram:{ph:'@username',hint:'Юзернейм Telegram: латиница, цифры и _, от 5 символов. Например @uzz_cs',
@@ -309,11 +340,11 @@ $('#form').addEventListener('submit',async e=>{
   const nick=$('#nick').value.trim(),contact=contactOut();
   const btn=$('#send');btn.disabled=true;btn.textContent='Отправляю…';
   try{
-    const text=['🎯 Новая заявка 1v1','','Код дружбы: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
+    const pl=planOf();const text=[(pl.price?'💰 Заказ: ':'🎯 Заявка: ')+pl.name+(pl.price?' — '+fmtPrice(pl.price):''),'','Код дружбы: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
     const r=await fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:TG_CHAT,text})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw 0;
-    e.target.reset();applyCt();['#nick','#contact'].forEach(q=>$(q).classList.remove('valid','invalid'));msg('Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
+    const paid=planOf().price;e.target.reset();applyCt();['#nick','#contact'].forEach(q=>$(q).classList.remove('valid','invalid'));msg(paid?'Заказ отправлен! uzz напишет тебе в указанный контакт, подтвердит время и пришлёт реквизиты для оплаты.':'Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
   }catch(err){msg('Не удалось отправить. Проверь интернет и попробуй ещё раз.')}
   finally{btn.disabled=false;btn.textContent='Отправить заявку'}
 });
