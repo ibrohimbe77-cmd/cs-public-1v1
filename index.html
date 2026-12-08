@@ -25,6 +25,7 @@
 :root{color-scheme:dark;--bg:#000;--panel:rgba(255,255,255,.06);--side:rgba(255,255,255,.05);--glass:rgba(255,255,255,.04);--ink:#eef6f2;--mute:#a9c4ba;--line:rgba(255,255,255,.14);--red:#e5383b;--gold:#f5c24b;--ct:#4d8df0;--t:#f08a2c}
 :root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.logo{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
@@ -57,7 +58,8 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
 .lights{position:absolute;left:0;right:0;bottom:-8px;height:16px;pointer-events:none}
 .lights i{position:absolute;top:2px;width:9px;height:13px;border-radius:50% 50% 45% 45%;animation:blink 1.8s infinite}
 @keyframes blink{50%{opacity:.35}}
-@media(max-width:700px){.nav a:not(.cta){display:none}.top{gap:10px}}
+@media(max-width:1100px){.nav a:not(.cta){display:none}}
+@media(max-width:700px){.top{gap:10px}}
 </style>
 <header class="top">
   <a class="logo" href="#home" aria-label="CS 1v1 — на главную">
@@ -66,7 +68,6 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
   </a>
   <nav class="nav" aria-label="Главное меню">
     <a href="#home">Главная</a>
-    <a href="#find">Найти матч</a>
     <a href="#private">Приватки</a>
     <a href="#rating">Рейтинг</a>
     <a href="#training">Тренировки</a>
