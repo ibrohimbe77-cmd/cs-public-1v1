@@ -252,7 +252,7 @@ const tick=t=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';for(con
 requestAnimationFrame(tick);
 
 /* data */
-const EMAIL='ibrohimbe77@gmail.com';
+const TG_TOKEN='9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4',TG_CHAT='7735769803';
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
 $('#form').addEventListener('submit',async e=>{
@@ -263,9 +263,10 @@ $('#form').addEventListener('submit',async e=>{
   if(!contact){msg('Укажи, как с тобой связаться');$('#contact').focus();return}
   const btn=$('#send');btn.disabled=true;btn.textContent='Отправляю…';
   try{
-    const r=await fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Новая заявка 1v1 от '+nick,_template:'table',_captcha:'false','Ник':nick,'Связь':contact,'Карта':mapName(f.map),'Оружие':f.weapon,'До фрагов':f.score,'Когда':fmtWhen(f.when),'Сообщение':(f.note||'').trim()||'—'})});
+    const text=['🎯 Новая заявка 1v1','','Ник: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
+    const r=await fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:TG_CHAT,text})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||j.success==='false'||j.success===false)throw 0;
+    if(!r.ok||!j.ok)throw 0;
     e.target.reset();msg('Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
   }catch(err){msg('Не удалось отправить. Проверь интернет и попробуй ещё раз.')}
   finally{btn.disabled=false;btn.textContent='Отправить заявку'}
