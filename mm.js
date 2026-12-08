@@ -6,6 +6,13 @@
   const MODES = { '1': { need: 2, name: '1×1' }, '2': { need: 4, name: '2×2' }, '5': { need: 10, name: '5×5' } };
   const MAPS = ['aim_map', 'Dust II', 'Mirage', 'awp_lego_2'];
   const STALE = 15 * 60 * 1000;
+  const START_CMD = 'mp_autoteambalance 0; mp_limitteams 0; mp_warmup_end; mp_restartgame 3';
+  function hostCmd(map, mode) {
+    const id = { 'Dust II': 'de_dust2', 'Mirage': 'de_mirage', 'aim_map': 'aim_map', 'awp_lego_2': 'awp_lego_2' }[map] || 'de_dust2';
+    const gm = mode === '5' ? 'game_type 0; game_mode 1' : 'game_type 0; game_mode 2';
+    return `sv_lan 0; ${gm}; mp_autoteambalance 0; mp_limitteams 0; mp_warmup_pausetimer 1; map ${id}`;
+  }
+
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CODE_RE = /^[A-Z0-9]{5}-[A-Z0-9]{4}$/;
@@ -137,6 +144,14 @@
     ui.match.innerHTML = `<h3>Матч найден! ${MODES[mode].name} · ${esc(m.map)}</h3>
       <p class="mm-cap">Капитан лобби: <b>${esc(capA.n)}</b>${capA.id === pid ? ' — это ты. Добавь всех по кодам дружбы (Друзья → «Добавить друга»), собери лобби и пригласи игроков.' : '. Он добавит тебя по коду дружбы и пригласит в лобби CS2. Прими заявку в друзья.'}</p>
       <div class="mm-teams"><div><h4>Команда A</h4><ul>${team('A')}</ul></div><div class="mm-vs">VS</div><div><h4>Команда B</h4><ul>${team('B')}</ul></div></div>
+      <div class="mm-connect"><b>${capA.id === pid ? 'Ты капитан — запусти матч' : 'Как зайти в матч'}</b>
+        ${capA.id === pid ? `<ol class="mm-steps"><li>Добавь всех игроков в друзья Steam по кодам выше.</li><li>В CS2 открой консоль (~), вставь команду и нажми Enter — запустится карта:</li></ol>
+        <code>${esc(hostCmd(m.map, m.mode))}</code><div class="mm-cbtns"><button type="button" class="btn mm-copy" data-code="${esc(hostCmd(m.map, m.mode))}">Скопировать команду</button></div>
+        <ol class="mm-steps" start="3"><li>Когда все зайдут (Steam → Друзья → твой ник → «Присоединиться к игре»), вставь вторую команду, чтобы начать матч:</li></ol>
+        <code>${esc(START_CMD)}</code><div class="mm-cbtns"><button type="button" class="btn ghost mm-copy" data-code="${esc(START_CMD)}">Скопировать «Начать матч»</button></div>`
+        : `<ol class="mm-steps"><li>Прими заявку в друзья от капитана <b>${esc(capA.n)}</b>.</li><li>Когда он запустит карту: Steam → Друзья → <b>${esc(capA.n)}</b> → «Присоединиться к игре».</li><li>Выбери команду ${myTeam === 'A' ? 'CT' : 'T'} (команда ${myTeam}).</li></ol>`}
+        ${/aim_map|awp_lego/.test(m.map) ? '<small>Карта из Мастерской Steam: всем игрокам нужно заранее подписаться на неё в Мастерской CS2.</small>' : ''}
+      </div>
       ${SERVER ? `<div class="mm-connect"><b>Сервер матча</b><code>connect ${esc(SERVER.ip)}${SERVER.password ? '; password ' + esc(SERVER.password) : ''}</code><div class="mm-cbtns"><a class="btn" href="steam://connect/${esc(SERVER.ip)}${SERVER.password ? '/' + encodeURIComponent(SERVER.password) : ''}">ПОДКЛЮЧИТЬСЯ</a><button type="button" class="btn ghost mm-copy" data-code="connect ${esc(SERVER.ip)}${SERVER.password ? '; password ' + esc(SERVER.password) : ''}">Скопировать команду</button></div><small>Кнопка запустит CS2 и подключит к серверу. Или вставь команду в консоль (~).</small></div>` : ''}
       ${res}
       <button type="button" class="btn ghost" id="mmAgain">Искать новый матч</button>`;
