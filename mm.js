@@ -1,6 +1,7 @@
 /* Поиск матча как на FACEIT: очередь 1×1 / 2×2 / 5×5 в Firebase Realtime Database */
 (function () {
   const FB_CONFIG = window.FB_CONFIG;
+  const SERVER = window.CS_SERVER || null; // {ip:'1.2.3.4:27015', password:'...'}
   const TG_TOKEN = '9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4', TG_CHAT = '7735769803';
   const MODES = { '1': { need: 2, name: '1×1' }, '2': { need: 4, name: '2×2' }, '5': { need: 10, name: '5×5' } };
   const MAPS = ['aim_map', 'Dust II', 'Mirage', 'awp_lego_2'];
@@ -137,6 +138,7 @@
     ui.match.innerHTML = `<h3>Матч найден! ${MODES[mode].name} · ${esc(m.map)}</h3>
       <p class="mm-cap">Капитан лобби: <b>${esc(capA.n)}</b>${capA.id === pid ? ' — это ты. Добавь всех по кодам дружбы (Друзья → «Добавить друга»), собери лобби и пригласи игроков.' : '. Он добавит тебя по коду дружбы и пригласит в лобби CS2. Прими заявку в друзья.'}</p>
       <div class="mm-teams"><div><h4>Команда A</h4><ul>${team('A')}</ul></div><div class="mm-vs">VS</div><div><h4>Команда B</h4><ul>${team('B')}</ul></div></div>
+      ${SERVER ? `<div class="mm-connect"><b>Сервер матча</b><code>connect ${esc(SERVER.ip)}${SERVER.password ? '; password ' + esc(SERVER.password) : ''}</code><div class="mm-cbtns"><a class="btn" href="steam://connect/${esc(SERVER.ip)}${SERVER.password ? '/' + encodeURIComponent(SERVER.password) : ''}">ПОДКЛЮЧИТЬСЯ</a><button type="button" class="btn ghost mm-copy" data-code="connect ${esc(SERVER.ip)}${SERVER.password ? '; password ' + esc(SERVER.password) : ''}">Скопировать команду</button></div><small>Кнопка запустит CS2 и подключит к серверу. Или вставь команду в консоль (~).</small></div>` : ''}
       ${res}
       <button type="button" class="btn ghost" id="mmAgain">Искать новый матч</button>`;
   }
