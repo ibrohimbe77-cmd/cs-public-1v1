@@ -159,7 +159,7 @@
 
   ui.match.addEventListener('click', async e => {
     const c = e.target.closest('.mm-copy');
-    if (c) { try { await navigator.clipboard.writeText(c.dataset.code); c.textContent = 'Скопировано'; setTimeout(() => c.textContent = c.dataset.code, 1200); } catch (er) { } return; }
+    if (c) { const lbl = c.textContent; try { await navigator.clipboard.writeText(c.dataset.code); c.textContent = 'Скопировано ✓'; setTimeout(() => c.textContent = lbl, 1200); } catch (er) { c.textContent = 'Выдели и скопируй вручную'; setTimeout(() => c.textContent = lbl, 1800); } return; }
     const w = e.target.closest('[data-win]');
     if (w && state.matchId) {
       const mode = state.mode || ui.mode(), ref = db.ref('mm/' + mode + '/m/' + state.matchId);
