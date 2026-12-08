@@ -138,6 +138,7 @@ h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
 .f{display:grid;gap:6px}.f.wide{grid-column:1/-1}
 .f label{font-weight:500}
 .f small{color:var(--mute);font-size:13px}
+.how{font-size:14px;color:var(--mute)}.how summary{cursor:pointer;color:var(--gold);font-weight:500;min-height:32px;display:flex;align-items:center}.how ol{margin:6px 0 0;padding-inline-start:20px}.how li{margin:3px 0}.how code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;color:var(--ink)}
 input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:90px;resize:vertical}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
@@ -156,7 +157,8 @@ textarea{min-height:90px;resize:vertical}
   <h2>Заявка на дуэль 1×1</h2>
   <p class="sub">Заполни форму, и заявка придёт к uzz. uzz ответит тебе в Discord, Telegram или Steam.</p>
   <form class="form" id="form" novalidate>
-    <div class="f"><label for="nick">Твой ник в CS</label><input id="nick" name="nick" maxlength="32" required autocomplete="nickname"></div>
+    <div class="f"><label for="nick">Твой код дружбы в CS2</label><input id="nick" name="nick" maxlength="20" required autocomplete="off" spellcheck="false" placeholder="Например: ABCDE-FGHJ" style="text-transform:uppercase;letter-spacing:.05em">
+      <details class="how"><summary>Где найти код дружбы?</summary><ol><li>Запусти CS2 и оставайся в главном меню.</li><li>Справа открой панель друзей (значок человечков вверху справа).</li><li>Нажми <b>«Добавить друга»</b> (человечек с плюсом).</li><li>Вверху окна будет <b>«Ваш код дружбы»</b> вида <code>ABCDE-FGHJ</code>. Нажми на значок копирования рядом с ним.</li><li>Вставь код в это поле (Ctrl+V).</li></ol></details></div>
     <div class="f"><label for="contact">Как с тобой связаться</label><input id="contact" name="contact" maxlength="80" required placeholder="Discord, Telegram или Steam"><small>Сюда я напишу, когда приму вызов</small></div>
     <div class="f wide"><span id="mapL" style="font-weight:500">Карта</span><div class="pills" role="radiogroup" aria-labelledby="mapL" id="mapPills"></div></div>
     <div class="f wide"><span id="wL" style="font-weight:500">Оружие</span><div class="pills" role="radiogroup" aria-labelledby="wL" id="wPills"></div></div>
@@ -258,12 +260,12 @@ const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return i
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
-  const nick=(f.nick||'').trim(),contact=(f.contact||'').trim();
-  if(!nick){msg('Напиши свой ник');$('#nick').focus();return}
+  const nick=(f.nick||'').trim().toUpperCase(),contact=(f.contact||'').trim();
+  if(!nick){msg('Вставь свой код дружбы из CS2');$('#nick').focus();return}
   if(!contact){msg('Укажи, как с тобой связаться');$('#contact').focus();return}
   const btn=$('#send');btn.disabled=true;btn.textContent='Отправляю…';
   try{
-    const text=['🎯 Новая заявка 1v1','','Ник: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
+    const text=['🎯 Новая заявка 1v1','','Код дружбы: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
     const r=await fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:TG_CHAT,text})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw 0;
