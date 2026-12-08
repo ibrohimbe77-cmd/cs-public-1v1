@@ -67,6 +67,7 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
   <nav class="nav" aria-label="Главное меню">
     <a href="#home">Главная</a>
     <a href="#training">Тренировки</a>
+    <a href="#services">Услуги</a>
     <a href="#rules">Правила</a>
     <a href="#maps">Карты</a>
     <a class="cta" href="#challenge">Бросить вызов</a>
@@ -91,6 +92,7 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
   <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
   <a href="#challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>Заявка 1×1</a>
   <a href="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.8 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg>Тренировки</a>
+  <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Услуги</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
   <a href="#maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карты</a>
   <div class="who"><strong>uzz</strong>Хозяин сайта</div>
@@ -230,6 +232,12 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
   <p class="pay">Оплата после подтверждения: uzz пришлёт реквизиты (Click, Payme или перевод на карту). Деньги на сайте не списываются.</p>
 </section>
 
+<section class="card" id="services">
+  <h2>Услуги uzz</h2>
+  <p class="sub">Сделаю для тебя логотип, аватарку, рекламный ролик или сайт. Выбери услугу, опиши в форме, что нужно, и uzz напишет тебе в Telegram.</p>
+  <div class="plans" id="servicesGrid"></div>
+</section>
+
 <section class="card" id="rules">
   <h2>Правила дуэли</h2>
   <p class="sub">Простые правила, чтобы было честно и весело</p>
@@ -296,12 +304,21 @@ const PLANS=[
  {id:'duel',name:'Дуэль 1×1',price:0,unit:'',tag:'',items:['Сыграем на выбранной карте','Демо матча в подарок']},
  {id:'demo',name:'Разбор демо',price:15000,unit:'за демо',tag:'',items:['Пришли демо своей игры','uzz разберёт ошибки голосом','Советы по прицелу и позициям']},
  {id:'coach',name:'Тренировка 1 час',price:25000,unit:'за час',tag:'Популярно',items:['Аим, спреи, позиции','Дуэли с разбором после','Упражнения на неделю']},
- {id:'pack',name:'Пакет 5 тренировок',price:100000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']}];
+ {id:'pack',name:'Пакет 5 тренировок',price:100000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']},
+ {id:'logo',svc:1,name:'Логотип',price:20000,unit:'',tag:'',items:['Логотип для ника, клана или канала','2 варианта на выбор','Файлы PNG и SVG']},
+ {id:'avatar',svc:1,name:'Аватарка и баннер',price:15000,unit:'',tag:'',items:['Для Steam, Twitch, YouTube или Telegram','В твоём стиле и цветах']},
+ {id:'reel',svc:1,name:'Рекламный ролик',price:30000,unit:'',tag:'Хит',items:['Вертикальное видео для Reels и TikTok','Музыка, эффекты и голос','Как реклама этого сайта']},
+ {id:'site',svc:1,name:'Сайт для клана или игрока',price:100000,unit:'',tag:'',items:['Как этот сайт: меню, формы, дизайн','Заявки приходят в твой Telegram','Хостинг бесплатно']}];
 const fmtPrice=v=>v?v.toLocaleString('ru-RU')+' сум':'Бесплатно';
-$('#plans').innerHTML=PLANS.map(p=>`<article class="plan${p.tag==='Популярно'?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.price?'Записаться':'Бросить вызов'}</a></article>`).join('');
+const card=p=>`<article class="plan${(p.tag==='Популярно'||p.tag==='Хит')?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.svc?'Заказать':p.price?'Записаться':'Бросить вызов'}</a></article>`;
+$('#plans').innerHTML=PLANS.filter(p=>!p.svc).map(card).join('');
+$('#servicesGrid').innerHTML=PLANS.filter(p=>p.svc).map(card).join('');
 $('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${i===0?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
+const gameFields=()=>[$('#mapPills').parentElement,$('#wPills').parentElement,$('#score').parentElement,$('#nick').parentElement];
+function applyKind(){const svc=!!planOf().svc;gameFields().forEach(el=>el.hidden=svc);$('#note').placeholder=svc?'Опиши, что нужно: ник, цвета, стиль, примеры':'Например: играю по вечерам, пинг около 40'}
+document.addEventListener('change',e=>{if(e.target.name==='kind')applyKind()});
 const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
-$('#plans').addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r)r.checked=true});
+['#plans','#servicesGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
 /* validation */
 const CT={
  Telegram:{ph:'@username',hint:'Юзернейм Telegram: латиница, цифры и _, от 5 символов. Например @uzz_cs',
@@ -335,16 +352,16 @@ $('#form').addEventListener('input',()=>{if($('#msg').classList.contains('ok'))m
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
-  const eN=checkNick(true),eC=checkContact(true);
+  const eN=planOf().svc?'':checkNick(true),eC=checkContact(true);
   if(eN||eC){msg(eN||eC);(eN?$('#nick'):$('#contact')).focus();return}
   const nick=$('#nick').value.trim(),contact=contactOut();
   const btn=$('#send');btn.disabled=true;btn.textContent='Отправляю…';
   try{
-    const pl=planOf();const text=[(pl.price?'💰 Заказ: ':'🎯 Заявка: ')+pl.name+(pl.price?' — '+fmtPrice(pl.price):''),'','Код дружбы: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
+    const pl=planOf();const text=[(pl.price?'💰 Заказ: ':'🎯 Заявка: ')+pl.name+(pl.price?' — '+fmtPrice(pl.price):''),''].concat(pl.svc?['Связь: '+contact,'Срок/когда: '+fmtWhen(f.when),'Что нужно: '+((f.note||'').trim()||'—')]:['Код дружбы: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')]).join('\n');
     const r=await fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:TG_CHAT,text})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw 0;
-    const paid=planOf().price;e.target.reset();applyCt();['#nick','#contact'].forEach(q=>$(q).classList.remove('valid','invalid'));msg(paid?'Заказ отправлен! uzz напишет тебе в указанный контакт, подтвердит время и пришлёт реквизиты для оплаты.':'Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
+    const paid=planOf().price;e.target.reset();applyCt();applyKind();['#nick','#contact'].forEach(q=>$(q).classList.remove('valid','invalid'));msg(paid?'Заказ отправлен! uzz напишет тебе в указанный контакт, подтвердит время и пришлёт реквизиты для оплаты.':'Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
   }catch(err){msg('Не удалось отправить. Проверь интернет и попробуй ещё раз.')}
   finally{btn.disabled=false;btn.textContent='Отправить заявку'}
 });
