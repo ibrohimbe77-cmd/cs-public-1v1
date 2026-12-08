@@ -294,9 +294,9 @@ const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok'
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
 const PLANS=[
  {id:'duel',name:'Дуэль 1×1',price:0,unit:'',tag:'',items:['Сыграем на выбранной карте','Демо матча в подарок']},
- {id:'demo',name:'Разбор демо',price:30000,unit:'за демо',tag:'',items:['Пришли демо своей игры','uzz разберёт ошибки голосом','Советы по прицелу и позициям']},
- {id:'coach',name:'Тренировка 1 час',price:50000,unit:'за час',tag:'Популярно',items:['Аим, спреи, позиции','Дуэли с разбором после','Упражнения на неделю']},
- {id:'pack',name:'Пакет 5 тренировок',price:200000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']}];
+ {id:'demo',name:'Разбор демо',price:15000,unit:'за демо',tag:'',items:['Пришли демо своей игры','uzz разберёт ошибки голосом','Советы по прицелу и позициям']},
+ {id:'coach',name:'Тренировка 1 час',price:25000,unit:'за час',tag:'Популярно',items:['Аим, спреи, позиции','Дуэли с разбором после','Упражнения на неделю']},
+ {id:'pack',name:'Пакет 5 тренировок',price:100000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']}];
 const fmtPrice=v=>v?v.toLocaleString('ru-RU')+' сум':'Бесплатно';
 $('#plans').innerHTML=PLANS.map(p=>`<article class="plan${p.tag==='Популярно'?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.price?'Записаться':'Бросить вызов'}</a></article>`).join('');
 $('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${i===0?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
