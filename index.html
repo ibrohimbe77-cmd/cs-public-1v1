@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CS 1v1 uzz — дуэль 1 на 1 в Counter-Strike 2</title>
-<meta name="description" content="CS 1v1 с uzz: дуэли 1 на 1 и тренировки по CS2. Выбери карту (aim_map, Dust II, Mirage, awp_lego_2), оружие и время — заявка придёт в Telegram.">
+<meta name="description" content="CS 1v1 с uzz: бесплатные приватки 1×1, 2×2, 5×5 как на FACEIT, рейтинг ELO и тренировки по CS2. Выбери карту (aim_map, Dust II, Mirage, awp_lego_2), оружие и время — заявка придёт в Telegram.">
 <meta name="keywords" content="cs 1v1, cs2 1v1, 1 на 1 кс, дуэль cs2, uzz, aim_map, awp_lego_2">
 <meta name="google-site-verification" content="Vl3b0i7ZYAmgTCKrDvCJavuj4ykcgKK52w4DhaNwLiI" />
 <link rel="canonical" href="https://ibrohimbe77-cmd.github.io/cs-public-1v1/">
@@ -67,6 +67,7 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
   <nav class="nav" aria-label="Главное меню">
     <a href="#home">Главная</a>
     <a href="#private">Приватки</a>
+    <a href="#rating">Рейтинг</a>
     <a href="#training">Тренировки</a>
     <a href="#services">Услуги</a>
     <a href="#rules">Правила</a>
@@ -93,6 +94,7 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
   <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
   <a href="#challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>Заявка 1×1</a>
   <a href="#private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/></svg>Приватки</a>
+  <a href="#rating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Рейтинг</a>
   <a href="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.8 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg>Тренировки</a>
   <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Услуги</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
@@ -229,10 +231,26 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 .pay{margin-top:18px;color:var(--mute);font-size:15px}
 </style>
 <section class="card" id="private">
-  <h2>Приватки 1×1, 2×2, 5×5</h2>
-  <p class="sub">Закрытый матч в своём лобби: только твоя команда и команда uzz. Выбери формат, впиши коды дружбы, и uzz пришлёт приглашение в лобби и время.</p>
+  <h2>Приватки 1×1, 2×2, 5×5 — бесплатно</h2>
+  <p class="sub">Как FACEIT, только у нас и бесплатно: записываешь себя или команду, uzz собирает закрытое лобби, присылает приглашение и время, а после матча результат попадает в рейтинг.</p>
   <div class="plans" id="privGrid"></div>
-  <p class="pay">Оплата за организацию матча (лобби, запись демо, контроль честной игры), а не ставка. Призов из взносов нет.</p>
+  <p class="pay">Все приватки бесплатные. Каждый матч пишется в демо, за читы — бан с сайта.</p>
+</section>
+
+<style>
+.lb{width:100%;border-collapse:collapse;font-size:16px}
+.lb th,.lb td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+.lb th{color:var(--mute);font-weight:500;font-size:14px}
+.lb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.lb th.n{text-align:right}
+.lb tr:first-child td{color:var(--gold);font-weight:700}
+.elo{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;color:var(--mute);font-size:15px}
+.elo span{background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+</style>
+<section class="card" id="rating">
+  <h2>Рейтинг игроков</h2>
+  <p class="sub">Как ELO на FACEIT: все начинают с 1000. Победа в приватке — +25, поражение — −25. Результаты вносит uzz после каждого матча.</p>
+  <div class="elo"><span>Старт: 1000</span><span>Победа: +25</span><span>Поражение: −25</span></div>
+  <div class="scroll"><table class="lb stack"><thead><tr><th>#</th><th>Игрок</th><th class="n">ELO</th><th class="n">Победы</th><th class="n">Поражения</th></tr></thead><tbody id="lbBody"><tr><td colspan="5" style="color:var(--mute)">Загружаю рейтинг…</td></tr></tbody></table></div>
 </section>
 
 <section class="card" id="training">
@@ -312,8 +330,8 @@ const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok'
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
 const PLANS=[
  {id:'duel',priv:1,team:1,name:'Приватка 1×1',price:0,unit:'',tag:'',items:['Ты против uzz','Карта и оружие на выбор','Демо матча в подарок']},
- {id:'p2',priv:1,team:2,name:'Приватка 2×2',price:10000,unit:'с команды',tag:'',items:['Твоя двойка против двойки uzz','Закрытое лобби по коду дружбы','Демо матча обеим командам']},
- {id:'p5',priv:1,team:5,name:'Приватка 5×5',price:25000,unit:'с команды',tag:'Хит',items:['Полноценный матч 5 на 5','uzz собирает лобби и следит за честной игрой','Демо матча обеим командам']},
+ {id:'p2',priv:1,team:2,name:'Приватка 2×2',price:0,unit:'',tag:'',items:['Твоя двойка против двойки uzz','Закрытое лобби по коду дружбы','Демо матча обеим командам']},
+ {id:'p5',priv:1,team:5,name:'Приватка 5×5',price:0,unit:'',tag:'Хит',items:['Полноценный матч 5 на 5','uzz собирает лобби и следит за честной игрой','Демо матча обеим командам']},
  {id:'demo',name:'Разбор демо',price:15000,unit:'за демо',tag:'',items:['Пришли демо своей игры','uzz разберёт ошибки голосом','Советы по прицелу и позициям']},
  {id:'coach',name:'Тренировка 1 час',price:25000,unit:'за час',tag:'Популярно',items:['Аим, спреи, позиции','Дуэли с разбором после','Упражнения на неделю']},
  {id:'pack',name:'Пакет 5 тренировок',price:100000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']},
@@ -334,6 +352,9 @@ function applyKind(){const pl=planOf(),svc=!!pl.svc,n=pl.team||1;gameFields().fo
 document.addEventListener('change',e=>{if(e.target.name==='kind')applyKind()});
 const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
 ['#plans','#servicesGrid','#privGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
+fetch('rating.json?'+Date.now()).then(r=>r.json()).then(list=>{const b=$('#lbBody');list=(Array.isArray(list)?list:[]).slice().sort((a,c)=>c.elo-a.elo);
+ if(!list.length){b.innerHTML='<tr><td colspan="5" style="color:var(--mute)">Пока пусто. Сыграй первую приватку — и попадёшь в таблицу!</td></tr>';return}
+ b.innerHTML=list.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.nick)}</td><td class="n">${esc(x.elo)}</td><td class="n">${esc(x.w||0)}</td><td class="n">${esc(x.l||0)}</td></tr>`).join('')}).catch(()=>{$('#lbBody').innerHTML='<tr><td colspan="5" style="color:var(--mute)">Рейтинг пока недоступен.</td></tr>'});
 /* validation */
 const CT={
  Telegram:{ph:'@username',hint:'Юзернейм Telegram: латиница, цифры и _, от 5 символов. Например @uzz_cs',
