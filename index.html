@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 1v1 — Новогодняя дуэль</title>
+<meta name="claude:search" content="Новогодний сайт для дуэлей 1 на 1 в Counter-Strike. Посетитель выбирает карту, оружие и время и отправляет заявку на дуэль, а владелец видит все заявки и принимает или отклоняет их. Тёмная зимняя ночь, падающий снег, гирлянда в навбаре, ёлочные шары CT и T.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: праздничный, задорный, игровой — новогодняя ночь перед дуэлью
+   IDEA: ёлочная игрушка-прицел; две игрушки CT и T висят на гирлянде друг против друга
+   PICTURE: SVG-сцена: гирлянда, два шара (синий CT, оранжевый T), «VS», снег
+   COLOUR/TYPE: хвойная ночь #0e2620, снег, праздничный красный #e5383b, золото огоньков; Russo One + Rubik
+   LAYOUT: верхний бар с лого и меню, слева сайдбар (Главная, меню, внизу «Войти»), справа контент */
+:root{color-scheme:dark;--bg:#000;--panel:rgba(255,255,255,.06);--side:rgba(255,255,255,.05);--glass:rgba(255,255,255,.04);--ink:#eef6f2;--mute:#a9c4ba;--line:rgba(255,255,255,.14);--red:#e5383b;--gold:#f5c24b;--ct:#4d8df0;--t:#f08a2c}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top,.side,.card,.hero{background:var(--side)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)!important}
+.hero{background:linear-gradient(160deg,rgba(40,120,90,.22),rgba(255,255,255,.04))!important}
+.top{border-width:0 0 1px!important}.side{border-width:0 1px 0 0!important}
+input,select,textarea{background:rgba(0,0,0,.35)!important}select option{background:#0d1b17}
+.req,.rules li,.map{background:var(--glass)!important}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px max(3vw,14px) 18px;background:color-mix(in srgb,var(--bg) 35%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;text-decoration:none;white-space:nowrap}
+.logo svg{width:40px;height:40px;flex:none}
+.logo b{color:var(--red);font-weight:400}
+.nav{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.nav a{padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.nav .cta{background:var(--red);color:#fff}
+.nav .cta:hover{background:#c92a2d}
+.lights{position:absolute;left:0;right:0;bottom:-8px;height:16px;pointer-events:none}
+.lights i{position:absolute;top:2px;width:9px;height:13px;border-radius:50% 50% 45% 45%;animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.35}}
+@media(max-width:700px){.nav a:not(.cta){display:none}.top{gap:10px}}
+</style>
+<header class="top">
+  <a class="logo" href="#home" aria-label="CS 1v1 — на главную">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15" fill="none" stroke="#e5383b" stroke-width="3"/><path d="M20 3v9M20 32v6M3 22h8M29 22h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="2.6" fill="#f5c24b"/></svg>
+    <span>CS <b>1v1</b></span>
+  </a>
+  <nav class="nav" aria-label="Главное меню">
+    <a href="#home">Главная</a>
+    <a href="#rules">Правила</a>
+    <a href="#maps">Карты</a>
+    <a class="cta" href="#challenge">Бросить вызов</a>
+  </nav>
+  <div class="lights" id="lights"></div>
+</header>
+
+<style>
+.wrap{position:relative;z-index:1;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 74px)}
+.side{background:var(--side);border-inline-end:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:74px;height:calc(100vh - 74px)}
+.side a,.side button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;text-decoration:none;font-weight:500;min-height:44px;border:0;background:none;color:inherit;cursor:pointer;text-align:start}
+.side a:hover,.side button:hover{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.side svg{width:20px;height:20px;flex:none}
+.side .badge{margin-inline-start:auto;background:var(--red);color:#fff;font-size:13px;border-radius:99px;padding:1px 8px}
+.who{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mute)}
+.who strong{display:block;color:var(--ink);font-size:16px}
+main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);max-width:1240px;width:100%}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px;border-inline-end:0;border-bottom:1px solid var(--line)}.who{margin:0;border:0;padding:0 12px;flex-basis:100%}}
+</style>
+<div class="wrap">
+<aside class="side" aria-label="Меню">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
+  <a href="#challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>Заявка 1×1</a>
+  <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
+  <a href="#maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карты</a>
+  <div class="who"><strong>uzz</strong>Хозяин сайта</div>
+</aside>
+
+<main>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);align-items:center;background:linear-gradient(160deg,#123b30,#0b1f1a 70%);color:#eef6f2;border-radius:22px;padding:clamp(22px,3.5vw,44px);overflow:hidden;position:relative}
+.hero h1{font-size:clamp(32px,4.6vw,52px)}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#b9d4c9;max-width:46ch;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:#c92a2d}.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.scene{width:100%;height:auto;display:block}
+.sway{transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
+.sway.b{animation-delay:-2s}
+@keyframes sway{50%{transform:rotate(4deg)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .scene{order:-1;max-height:260px}}
+</style>
+<section class="hero" id="home">
+  <div>
+    <p style="margin:0 0 10px;color:var(--gold);font-weight:700">Хозяин сайта: uzz</p>
+    <h1>Новогодняя дуэль <span>1 на 1</span></h1>
+    <p>Думаешь, переиграешь uzz? Выбери карту, оружие и время, отправь заявку, и я отвечу. Проигравший поздравляет победителя с Новым годом в общем чате.</p>
+    <div class="row"><a class="btn" href="#challenge">Бросить вызов</a><a class="btn ghost" href="#rules">Правила</a></div>
+  </div>
+  <svg class="scene" viewBox="0 0 520 340" role="img" aria-label="Два ёлочных шара, синий CT и оранжевый T, висят на гирлянде друг напротив друга">
+    <defs>
+      <radialGradient id="gct" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bcd6ff"/><stop offset=".35" stop-color="#4d8df0"/><stop offset="1" stop-color="#173c80"/></radialGradient>
+      <radialGradient id="gt" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd7a8"/><stop offset=".35" stop-color="#f08a2c"/><stop offset="1" stop-color="#8a3b07"/></radialGradient>
+      <g id="cap"><rect x="-14" y="-10" width="28" height="16" rx="3" fill="#f5c24b"/><rect x="-14" y="-4" width="28" height="3" fill="#c8932a"/></g>
+    </defs>
+    <path d="M0 26 Q130 80 260 40 T520 30" fill="none" stroke="#2e6b55" stroke-width="5"/>
+    <g id="bulbs"></g>
+    <g class="sway"><line x1="140" y1="56" x2="140" y2="120" stroke="#cfe3da" stroke-width="2"/><use href="#cap" x="140" y="126"/>
+      <circle cx="140" cy="200" r="72" fill="url(#gct)"/>
+      <circle cx="140" cy="200" r="38" fill="none" stroke="#eaf2ff" stroke-width="5" opacity=".9"/><path d="M140 150v26M140 224v26M90 200h26M164 200h26" stroke="#eaf2ff" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="112" cy="166" rx="16" ry="9" fill="#fff" opacity=".45" transform="rotate(-30 112 166)"/>
+      <text x="140" y="305" text-anchor="middle" font-family="Russo One" font-size="24" fill="#8fb6ff">CT</text></g>
+    <g class="sway b"><line x1="382" y1="40" x2="382" y2="112" stroke="#cfe3da" stroke-width="2"/><use href="#cap" x="382" y="118"/>
+      <circle cx="382" cy="192" r="72" fill="url(#gt)"/>
+      <circle cx="382" cy="192" r="38" fill="none" stroke="#fff2e2" stroke-width="5" opacity=".9"/><path d="M382 142v26M382 216v26M332 192h26M406 192h26" stroke="#fff2e2" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="354" cy="158" rx="16" ry="9" fill="#fff" opacity=".45" transform="rotate(-30 354 158)"/>
+      <text x="382" y="297" text-anchor="middle" font-family="Russo One" font-size="24" fill="#ffb877">T</text></g>
+    <text x="261" y="212" text-anchor="middle" font-family="Russo One" font-size="44" fill="#e5383b" stroke="#0b1f1a" stroke-width="6" paint-order="stroke">VS</text>
+    <path d="M0 340V318q60-14 130 0t130-4 130 6 130-8v28z" fill="#eef6f2" opacity=".9"/>
+  </svg>
+</section>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 20px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;max-width:820px}
+.f{display:grid;gap:6px}.f.wide{grid-column:1/-1}
+.f label{font-weight:500}
+.f small{color:var(--mute);font-size:13px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills label{padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.pills input:checked+label{background:var(--red);border-color:var(--red);color:#fff}
+.pills input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.msg{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:10px;font-weight:500}
+.msg.ok{background:color-mix(in srgb,#2fa86b 18%,transparent)}.msg.err{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.mine{margin-top:22px;padding:16px;border-radius:14px;border:1.5px dashed var(--line);max-width:820px}
+.st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap}
+.st.new{background:var(--gold);color:#3a2a00}.st.yes{background:#2fa86b;color:#fff}.st.no{background:#6b7f78;color:#fff}
+@media(max-width:600px){.form{grid-template-columns:1fr}}
+</style>
+<section class="card" id="challenge">
+  <h2>Заявка на дуэль 1×1</h2>
+  <p class="sub">Заполни форму, и заявка придёт к uzz. uzz ответит тебе в Discord, Telegram или Steam.</p>
+  <form class="form" id="form" novalidate>
+    <div class="f"><label for="nick">Твой ник в CS</label><input id="nick" name="nick" maxlength="32" required autocomplete="nickname"></div>
+    <div class="f"><label for="contact">Как с тобой связаться</label><input id="contact" name="contact" maxlength="80" required placeholder="Discord, Telegram или Steam"><small>Сюда я напишу, когда приму вызов</small></div>
+    <div class="f wide"><span id="mapL" style="font-weight:500">Карта</span><div class="pills" role="radiogroup" aria-labelledby="mapL" id="mapPills"></div></div>
+    <div class="f wide"><span id="wL" style="font-weight:500">Оружие</span><div class="pills" role="radiogroup" aria-labelledby="wL" id="wPills"></div></div>
+    <div class="f"><label for="score">До скольки фрагов</label><select id="score" name="score"><option>5</option><option selected>10</option><option>16</option><option>30</option></select></div>
+    <div class="f"><label for="when">Когда удобно играть</label><input id="when" name="when" type="datetime-local"></div>
+    <div class="f wide"><label for="note">Сообщение (по желанию)</label><textarea id="note" name="note" maxlength="300" placeholder="Например: играю по вечерам, пинг около 40"></textarea></div>
+    <p class="msg" id="msg" hidden></p>
+    <div class="f wide"><button class="btn" id="send" type="submit">Отправить заявку</button></div>
+  </form>
+  </section>
+
+<style>
+.inbox{display:grid;gap:12px}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.req h3{font-size:20px}
+.req dl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0;font-size:15px}
+.req dt{color:var(--mute);display:inline}.req dd{display:inline;margin:0 0 0 4px;font-weight:500}
+.req p{margin:8px 0 0;color:var(--mute);overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;align-items:start;flex-wrap:wrap}
+.acts button{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:500}
+.acts .yes{background:#2fa86b;border-color:#2fa86b;color:#fff}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1.5px dashed var(--line);border-radius:14px}
+@media(max-width:600px){.req{grid-template-columns:1fr}}
+</style>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:0;padding:0;list-style:none}
+.rules li{padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.rules b{display:block;font-family:"Russo One";font-weight:400;font-size:18px;margin-bottom:4px}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.map{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.map svg,.map img{display:block;width:100%;height:auto;aspect-ratio:12/7;object-fit:cover}
+.map div{padding:12px 14px}.map b{font-family:"Russo One";font-weight:400;font-size:18px}
+.map p{margin:2px 0 0;color:var(--mute);font-size:15px}
+footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:center;padding:10px 0 30px}
+</style>
+<section class="card" id="rules">
+  <h2>Правила дуэли</h2>
+  <p class="sub">Простые правила, чтобы было честно и весело</p>
+  <ul class="rules">
+    <li><b>Без читов</b>Никаких читов, скриптов и макросов. Заметил — дуэль не засчитывается.</li>
+    <li><b>Одно оружие</b>Играем тем оружием, что выбрано в заявке. Гранаты не берём.</li>
+    <li><b>Счёт до конца</b>Играем до выбранного числа фрагов. Выход из игры считается поражением.</li>
+    <li><b>Демо пишется</b>Каждую дуэль записываю в демо, так что спорные моменты можно пересмотреть.</li>
+    <li><b>Уважение</b>Без токсичности в чате. В конце пишем «gg» и поздравляем с Новым годом.</li>
+  </ul>
+</section>
+
+<section class="card" id="maps">
+  <h2>Карты</h2>
+  <p class="sub">Из этих карт выбираешь в заявке</p>
+  <div class="maps" id="mapCards"></div>
+</section>
+<footer>CS 1v1 · Хозяин сайта: uzz · С Новым годом! 🎄</footer>
+</main>
+</div>
+
+<script>
+{
+const MAPS=[
+ {id:'aim_map',name:'aim_map',img:'maps/aim_map.jpg',d:'Классика для разминки рук: открытая площадка без лишних углов',c:['#c9a36b','#8a6a3d']},
+ {id:'de_dust2',name:'Dust II',img:'maps/dust2.jpg',d:'Длина, мид и шорт — дуэли на всём знакомых позициях',c:['#e0b77a','#a7743a']},
+ {id:'de_mirage',name:'Mirage',img:'maps/mirage.jpg',d:'Плотные углы и средние дистанции',c:['#d8c09a','#9b7b4f']},
+ {id:'awp_lego',name:'awp_lego_2',img:'maps/lego.jpg',d:'Яркие блоки и дальние прострелы для снайперов',c:['#7cc0ff','#e5383b']}];
+const WEAPONS=['AK-47','M4A4','AWP','Desert Eagle','Только ножи','Любое'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mapName=id=>(MAPS.find(m=>m.id===id)||{name:id}).name;
+
+/* garland lights */
+const cols=['#e5383b','#f5c24b','#4fd18b','#4d8df0'];
+$('#lights').innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i+.5)*2.5}%;background:${cols[i%4]};box-shadow:0 0 8px ${cols[i%4]};animation-delay:${(i%4)*.45}s"></i>`).join('');
+$('#bulbs').innerHTML=Array.from({length:13},(_,i)=>{const x=20+i*40,y=26+Math.sin(i*.9)*10+ (i<7?i*3:(13-i)*2);return `<circle cx="${x}" cy="${y+6}" r="6" fill="${cols[i%4]}"/>`}).join('');
+
+/* pills + maps */
+$('#mapPills').innerHTML=MAPS.map((m,i)=>`<input type="radio" name="map" id="m${i}" value="${m.id}" ${i===1?'checked':''}><label for="m${i}">${m.name}</label>`).join('');
+$('#wPills').innerHTML=WEAPONS.map((w,i)=>`<input type="radio" name="weapon" id="w${i}" value="${w}" ${i===0?'checked':''}><label for="w${i}">${w}</label>`).join('');
+const SKY='<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset="1" stop-color="#2b4f7e"/></linearGradient></defs><rect width="240" height="140" fill="url(#sk)"/><circle cx="200" cy="24" r="10" fill="#f4f1dc"/><g fill="#fff"><circle cx="30" cy="18" r="1.2"/><circle cx="80" cy="30" r="1"/><circle cx="130" cy="14" r="1.3"/><circle cx="165" cy="40" r="1"/></g>';
+const SNOW='<path d="M0 140v-14q40-8 80 0t80-2 80 4v12z" fill="#f2f7fb"/>';
+const ART={
+aim_map:SKY+'<rect y="96" width="240" height="44" fill="#6d7378"/><path d="M0 96h240" stroke="#8b9297" stroke-width="2"/><g stroke="#5a3b1c" stroke-width="2"><rect x="22" y="62" width="34" height="34" fill="#a8743f"/><rect x="56" y="74" width="22" height="22" fill="#b98447"/><rect x="170" y="62" width="34" height="34" fill="#a8743f"/><rect x="152" y="74" width="22" height="22" fill="#b98447"/><path d="M22 62l34 34M56 62L22 96M170 62l34 34M204 62l-34 34"/></g><g fill="#fff"><rect x="21" y="59" width="36" height="5" rx="2"/><rect x="169" y="59" width="36" height="5" rx="2"/></g><circle cx="120" cy="84" r="14" fill="none" stroke="#e5383b" stroke-width="2.5"/><path d="M120 64v10M120 94v10M100 84h10M130 84h10" stroke="#e5383b" stroke-width="2.5"/>'+SNOW,
+de_dust2:SKY+'<rect y="40" width="96" height="90" fill="#d8b47c"/><rect x="96" y="58" width="144" height="72" fill="#c9a06a"/><path d="M120 130V92a22 22 0 0 1 44 0v38z" fill="#5c3d1e"/><rect x="124" y="92" width="17" height="38" fill="#7a5229"/><rect x="143" y="92" width="17" height="38" fill="#6e4924"/><rect x="20" y="66" width="18" height="24" fill="#3b2a18"/><rect x="56" y="66" width="18" height="24" fill="#3b2a18"/><rect x="190" y="74" width="26" height="16" fill="#3b2a18"/><rect y="118" width="240" height="22" fill="#b89260"/><g fill="#fff"><rect y="37" width="96" height="5" rx="2"/><rect x="96" y="55" width="144" height="5" rx="2"/></g><g fill="#e5383b"><circle cx="10" cy="44" r="2.5"/><circle cx="30" cy="46" r="2.5" fill="#f5c24b"/><circle cx="50" cy="44" r="2.5" fill="#4fd18b"/><circle cx="70" cy="46" r="2.5"/><circle cx="90" cy="44" r="2.5" fill="#f5c24b"/></g>'+SNOW,
+de_mirage:SKY+'<rect x="40" y="56" width="160" height="74" fill="#e3c99a"/><path d="M92 56a28 24 0 0 1 56 0z" fill="#d4b27a"/><rect x="117" y="20" width="6" height="12" fill="#c9a96d"/><path d="M95 56q25-30 50 0" fill="#f2f7fb"/><g fill="#5a4630"><path d="M56 130v-30a10 10 0 0 1 20 0v30z"/><path d="M86 130v-30a10 10 0 0 1 20 0v30z"/><path d="M134 130v-30a10 10 0 0 1 20 0v30z"/><path d="M164 130v-30a10 10 0 0 1 20 0v30z"/></g><path d="M110 130v-40a10 10 0 0 1 20 0v40z" fill="#2c5d8a"/><rect x="40" y="70" width="160" height="5" fill="#cbb07f"/><rect x="0" y="80" width="40" height="50" fill="#cfb383"/><rect x="200" y="74" width="40" height="56" fill="#cfb383"/><g fill="#fff"><rect x="38" y="53" width="164" height="5" rx="2"/><rect y="77" width="40" height="5" rx="2"/><rect x="200" y="71" width="40" height="5" rx="2"/></g>'+SNOW,
+awp_lego:SKY+(()=>{const b=[[0,90,60,40,"#e5383b"],[60,104,50,26,"#f5c24b"],[110,70,40,60,"#2f7de1"],[150,96,50,34,"#3dbb6a"],[200,80,40,50,"#f08a2c"],[20,64,30,26,"#f5c24b"],[160,72,30,24,"#e5383b"]];return b.map(([x,y,w,h,c])=>{let st="";for(let k=x+7;k<x+w-3;k+=12)st+=`<rect x="${k}" y="${y-5}" width="7" height="5" rx="1.5" fill="${c}"/>`;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="rgba(0,0,0,.25)"/>${st}<rect x="${x}" y="${y-6}" width="${w}" height="4" rx="2" fill="#fff" opacity=".9"/>`}).join("")})()+SNOW};
+$('#mapCards').innerHTML=MAPS.map(m=>`<article class="map">${m.img?`<img src="${m.img}" alt="Карта ${m.name}" loading="lazy">`:`<svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Иллюстрация карты ${m.name}">${ART[m.id]}</svg>`}<div><b>${m.name}</b><p>${m.d}</p></div></article>`).join('');
+
+/* snow */
+const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],W=0,H=0;
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;fl=Array.from({length:Math.min(110,Math.round(W/12))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.8,s:Math.random()*.7+.3,w:Math.random()*6}))};
+size();addEventListener('resize',size);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tick=t=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';for(const f of fl){if(!still){f.y+=f.s;f.x+=Math.sin(t/1400+f.w)*.35;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}if(!still)requestAnimationFrame(tick)};
+requestAnimationFrame(tick);
+
+/* data */
+const EMAIL='ibrohimbe77@gmail.com';
+const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
+const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  const nick=(f.nick||'').trim(),contact=(f.contact||'').trim();
+  if(!nick){msg('Напиши свой ник');$('#nick').focus();return}
+  if(!contact){msg('Укажи, как с тобой связаться');$('#contact').focus();return}
+  const btn=$('#send');btn.disabled=true;btn.textContent='Отправляю…';
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Новая заявка 1v1 от '+nick,_template:'table',_captcha:'false','Ник':nick,'Связь':contact,'Карта':mapName(f.map),'Оружие':f.weapon,'До фрагов':f.score,'Когда':fmtWhen(f.when),'Сообщение':(f.note||'').trim()||'—'})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.success==='false'||j.success===false)throw 0;
+    e.target.reset();msg('Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
+  }catch(err){msg('Не удалось отправить. Проверь интернет и попробуй ещё раз.')}
+  finally{btn.disabled=false;btn.textContent='Отправить заявку'}
+});
+}
+</script>
+</body>
+</html>
