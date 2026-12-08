@@ -168,8 +168,8 @@
   ui.cancel.addEventListener('click', cancel);
 
   // rating from the database
-  db.ref('rating').orderByChild('elo').limitToLast(50).on('value', s => {
-    const list = []; s.forEach(c => { list.push(c.val()); });
+  db.ref('rating').orderByChild('elo').limitToLast(500).on('value', s => {
+    const list = []; s.forEach(c => { list.push(Object.assign({ code: c.key }, c.val())); });
     if (window.renderRating) window.renderRating(list.reverse());
   });
 })();

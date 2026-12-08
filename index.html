@@ -298,15 +298,33 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 .lb th,.lb td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
 .lb th{color:var(--mute);font-weight:500;font-size:14px}
 .lb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.lb th.n{text-align:right}
+.lb td{vertical-align:middle}.lb tr.me td{background:rgba(229,56,59,.12)}
+.lb .pl{display:flex;align-items:center;gap:10px;font-weight:600}
+.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none}
+.lvl{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;font-family:"Russo One",sans-serif;font-size:16px;border:3px solid currentColor;background:rgba(0,0,0,.35)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:18px}
+.pod{display:grid;justify-items:center;gap:6px;padding:18px 10px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-align:center}
+.pod .ava{width:64px;height:64px;font-size:24px}.pod b{font-size:18px;overflow-wrap:anywhere}.pod .elo{font-family:"Russo One",sans-serif;font-size:24px;color:var(--gold)}
+.pod.p1{border:2px solid var(--gold);padding-top:28px}.pod.p2{border-color:#c0c7d0}.pod.p3{border-color:#cd7f32}
+.pod .place{font-family:"Russo One",sans-serif;font-size:30px}
+.lb-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}.lb-tools input{max-width:320px}
+#lbMe{color:var(--gold);font-weight:600}
+.lb-pages{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.lb-pages button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer}.lb-pages button[aria-current]{background:var(--red);border-color:var(--red)}
+.lvl-legend{margin-top:14px;color:var(--mute)}.lvl-legend summary{cursor:pointer;color:var(--gold);min-height:36px}
+#lvlLegend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}#lvlLegend span{display:flex;align-items:center;gap:6px;font-size:14px}
+@media(max-width:600px){.podium{grid-template-columns:1fr}.lb .hide-sm{display:none}}
 .lb tr:first-child td{color:var(--gold);font-weight:700}
 .elo{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;color:var(--mute);font-size:15px}
 .elo span{background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
 </style>
 <section class="card" id="rating">
   <h2>Рейтинг игроков</h2>
-  <p class="sub">Как ELO на FACEIT: все начинают с 1000. Победа в приватке — +25, поражение — −25. Результаты матчей вносит uzz.</p>
-  <div class="elo"><span>Старт: 1000</span><span>Победа: +25</span><span>Поражение: −25</span></div>
-  <div class="scroll"><table class="lb stack"><thead><tr><th>#</th><th>Игрок</th><th class="n">ELO</th><th class="n">Победы</th><th class="n">Поражения</th></tr></thead><tbody id="lbBody"><tr><td colspan="5" style="color:var(--mute)">Загружаю рейтинг…</td></tr></tbody></table></div>
+  <p class="sub">Все начинают с 1000 ELO. Победа +25, поражение −25. Уровень от 1 до 10 зависит от ELO. Результаты матчей вносит uzz.</p>
+  <div class="podium" id="podium"></div>
+  <div class="lb-tools"><input id="lbSearch" type="search" placeholder="Найти игрока по нику" aria-label="Найти игрока по нику"><span id="lbMe"></span></div>
+  <div class="scroll"><table class="lb"><thead><tr><th class="n">#</th><th>Игрок</th><th>Уровень</th><th class="n">ELO</th><th class="n">Матчи</th><th class="n">Победы</th></tr></thead><tbody id="lbBody"><tr><td colspan="6" style="color:var(--mute)">Загружаю рейтинг…</td></tr></tbody></table></div>
+  <div class="lb-pages" id="lbPages"></div>
+  <details class="lvl-legend"><summary>Сколько ELO нужно для уровня?</summary><div id="lvlLegend"></div></details>
 </section>
 
 <section class="card" id="training">
@@ -408,9 +426,25 @@ function applyKind(){const pl=planOf(),svc=!!pl.svc,n=pl.team||1;gameFields().fo
 document.addEventListener('change',e=>{if(e.target.name==='kind')applyKind()});
 const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
 ['#plans','#servicesGrid','#privGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
-window.renderRating=list=>{const b=$('#lbBody');list=(Array.isArray(list)?list:[]).filter(x=>x&&x.n).sort((a,c)=>c.elo-a.elo);
- if(!list.length){b.innerHTML='<tr><td colspan="5" style="color:var(--mute)">Пока пусто. Сыграй первый матч через «Найти матч» — и попадёшь в таблицу!</td></tr>';return}
- b.innerHTML=list.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td class="n">${esc(x.elo)}</td><td class="n">${esc(x.w||0)}</td><td class="n">${esc(x.l||0)}</td></tr>`).join('')};
+const LVL=[0,800,950,1100,1250,1400,1550,1700,1850,2000];
+const LVLC=['#9aa3ad','#4fd18b','#4fd18b','#f5c24b','#f5c24b','#f5c24b','#f5c24b','#f08a2c','#f08a2c','#e5383b'];
+const lvlOf=e=>{let l=1;LVL.forEach((v,i)=>{if(e>=v)l=i+1});return l};
+const lvlHtml=e=>{const l=lvlOf(e);return `<span class="lvl" style="color:${LVLC[l-1]}" title="Уровень ${l}">${l}</span>`};
+const avaHtml=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return `<span class="ava" style="background:hsl(${h} 60% 38%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
+$('#lvlLegend').innerHTML=LVL.map((v,i)=>`<span>${lvlHtml(v)} ${i<9?v+'–'+(LVL[i+1]-1):'2000+'}</span>`).join('');
+let LB=[],lbPage=0;const PER=20;
+function drawLB(){const q=($('#lbSearch').value||'').trim().toLowerCase();const myCode=(()=>{try{return localStorage.getItem('mmCode')}catch(e){return null}})();
+ const ranked=LB.map((x,i)=>({...x,rank:i+1}));const list=q?ranked.filter(x=>String(x.n).toLowerCase().includes(q)):ranked;
+ const b=$('#lbBody');
+ $('#podium').innerHTML=q||!ranked.length?'':[1,0,2].map(k=>ranked[k]).map((x,k)=>x?`<div class="pod p${x.rank}"><span class="place">${x.rank}</span>${avaHtml(x.n)}<b>${esc(x.n)}</b>${lvlHtml(x.elo)}<span class="elo">${esc(x.elo)} ELO</span></div>`:'<div></div>').join('');
+ const me=ranked.find(x=>x.code===myCode);$('#lbMe').textContent=me?`Твоё место: #${me.rank} · ${me.elo} ELO`:'';
+ if(!list.length){b.innerHTML=`<tr><td colspan="6" style="color:var(--mute)">${q?'Никого не нашли':'Пока пусто. Сыграй первый матч через «Найти матч» — и попадёшь в таблицу!'}</td></tr>`;$('#lbPages').innerHTML='';return}
+ const pages=Math.ceil(list.length/PER);lbPage=Math.min(lbPage,pages-1);
+ b.innerHTML=list.slice(lbPage*PER,lbPage*PER+PER).map(x=>{const m=(x.w||0)+(x.l||0),wr=m?Math.round((x.w||0)*100/m):0;return `<tr${x.code===myCode?' class="me"':''}><td class="n">${x.rank}</td><td><span class="pl">${avaHtml(x.n)}${esc(x.n)}</span></td><td>${lvlHtml(x.elo)}</td><td class="n">${esc(x.elo)}</td><td class="n">${m}</td><td class="n">${wr}%</td></tr>`}).join('');
+ $('#lbPages').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button type="button" data-p="${i}"${i===lbPage?' aria-current="page"':''}>${i+1}</button>`).join(''):''}
+$('#lbSearch').addEventListener('input',()=>{lbPage=0;drawLB()});
+$('#lbPages').addEventListener('click',e=>{const bt=e.target.closest('[data-p]');if(bt){lbPage=+bt.dataset.p;drawLB()}});
+window.renderRating=list=>{LB=(Array.isArray(list)?list:[]).filter(x=>x&&x.n&&typeof x.elo==='number').sort((a,c)=>c.elo-a.elo);drawLB()};
 window.renderRating([]);
 /* validation */
 const CT={
@@ -470,6 +504,6 @@ $('#form').addEventListener('submit',async e=>{
 <script>window.CS_SERVER=null;window.FB_CONFIG={databaseURL:'https://cs-public-1v1-default-rtdb.europe-west1.firebasedatabase.app',projectId:'cs-public-1v1'};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mm.js?v=3"></script>
+<script src="mm.js?v=4"></script>
 </body>
 </html>
