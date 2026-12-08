@@ -6,6 +6,7 @@
   const MODES = { '1': { need: 2, name: '1×1' }, '2': { need: 4, name: '2×2' }, '5': { need: 10, name: '5×5' } };
   const MAPS = ['aim_map', 'Dust II', 'Mirage', 'awp_lego_2'];
   const STALE = 15 * 60 * 1000;
+  const OWNER_CODE = 'AAATS-P8JJ';
   const START_CMD = 'mp_autoteambalance 0; mp_limitteams 0; mp_warmup_end; mp_restartgame 3';
   function hostCmd(map, mode) {
     const id = { 'Dust II': 'de_dust2', 'Mirage': 'de_mirage', 'aim_map': 'aim_map', 'awp_lego_2': 'awp_lego_2' }[map] || 'de_dust2';
@@ -88,6 +89,8 @@
         if (pick.length === need) {
           const mid = 'm' + now.toString(36) + Math.random().toString(36).slice(2, 6);
           const sh = pick.slice().sort(() => Math.random() - .5);
+          const ui = sh.findIndex(k => node.q[k].c === OWNER_CODE || String(node.q[k].n).toLowerCase() === 'uzz');
+          if (ui > 0) sh.unshift(sh.splice(ui, 1)[0]); // uzz всегда капитан команды A
           const players = sh.map((k, i) => ({ id: k, n: node.q[k].n, c: node.q[k].c, team: i < need / 2 ? 'A' : 'B' }));
           node.m[mid] = { mode, map: mode === '1' ? MAPS[Math.floor(Math.random() * 4)] : MAPS[1 + Math.floor(Math.random() * 2)], players, t: now, res: '' };
           for (const k of pick) { node.a[k] = mid; delete node.q[k]; }
