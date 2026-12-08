@@ -132,8 +132,7 @@
     const myTeam = (m.players.find(p => p.id === pid) || {}).team;
     const capA = m.players.find(p => p.team === 'A');
     const team = t => m.players.filter(p => p.team === t).map(p => `<li${p.id === pid ? ' class="me"' : ''}><span>${esc(p.n)}${p.id === pid ? ' (ты)' : ''}</span><button type="button" class="mm-copy" data-code="${esc(p.c)}" aria-label="Скопировать код ${esc(p.c)}">${esc(p.c)}</button></li>`).join('');
-    const res = m.res ? `<p class="mm-res">Результат: победила команда ${m.res === 'A' ? 'A' : 'B'}${m.res === myTeam ? ' — это ты! 🎉' : ''}</p>` :
-      `<div class="mm-report"><span>Матч закончен? Отметь победителя:</span><button type="button" data-win="A">Победила A</button><button type="button" data-win="B">Победила B</button></div>`;
+    const res = '';
     ui.match.hidden = false;
     ui.match.innerHTML = `<h3>Матч найден! ${MODES[mode].name} · ${esc(m.map)}</h3>
       <p class="mm-cap">Капитан лобби: <b>${esc(capA.n)}</b>${capA.id === pid ? ' — это ты. Добавь всех по кодам дружбы (Друзья → «Добавить друга»), собери лобби и пригласи игроков.' : '. Он добавит тебя по коду дружбы и пригласит в лобби CS2. Прими заявку в друзья.'}</p>
