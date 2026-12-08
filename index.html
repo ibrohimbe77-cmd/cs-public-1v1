@@ -301,7 +301,7 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 .lb td{vertical-align:middle}.lb tr.me td{background:rgba(229,56,59,.12)}
 .lb .pl{display:flex;align-items:center;gap:10px;font-weight:600}
 .ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none}
-.lvl{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;font-family:"Russo One",sans-serif;font-size:16px;border:3px solid currentColor;background:rgba(0,0,0,.35)}
+.lvl{display:inline-block;vertical-align:middle;flex:none}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:18px}
 .pod{display:grid;justify-items:center;gap:6px;padding:18px 10px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-align:center}
 .pod .ava{width:64px;height:64px;font-size:24px}.pod b{font-size:18px;overflow-wrap:anywhere}.pod .elo{font-family:"Russo One",sans-serif;font-size:24px;color:var(--gold)}
@@ -319,12 +319,12 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 </style>
 <section class="card" id="rating">
   <h2>Рейтинг игроков</h2>
-  <p class="sub">Все начинают с 1000 ELO. Победа +25, поражение −25. Уровень от 1 до 10 зависит от ELO. Результаты матчей вносит uzz.</p>
+  <p class="sub">Все начинают с 1000 ELO. Победа +25, поражение −25. Уровень от 1 до 10 зависит от ELO: старт с 1000 — это 4-й уровень. Результаты матчей вносит uzz.</p>
   <div class="podium" id="podium"></div>
   <div class="lb-tools"><input id="lbSearch" type="search" placeholder="Найти игрока по нику" aria-label="Найти игрока по нику"><span id="lbMe"></span></div>
   <div class="scroll"><table class="lb"><thead><tr><th class="n">#</th><th>Игрок</th><th>Уровень</th><th class="n">ELO</th><th class="n">Матчи</th><th class="n">Победы</th></tr></thead><tbody id="lbBody"><tr><td colspan="6" style="color:var(--mute)">Загружаю рейтинг…</td></tr></tbody></table></div>
   <div class="lb-pages" id="lbPages"></div>
-  <details class="lvl-legend"><summary>Сколько ELO нужно для уровня?</summary><div id="lvlLegend"></div></details>
+  <details class="lvl-legend" open><summary>Сколько ELO нужно для уровня?</summary><div id="lvlLegend"></div></details>
 </section>
 
 <section class="card" id="training">
@@ -426,12 +426,12 @@ function applyKind(){const pl=planOf(),svc=!!pl.svc,n=pl.team||1;gameFields().fo
 document.addEventListener('change',e=>{if(e.target.name==='kind')applyKind()});
 const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
 ['#plans','#servicesGrid','#privGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
-const LVL=[0,800,950,1100,1250,1400,1550,1700,1850,2000];
-const LVLC=['#9aa3ad','#4fd18b','#4fd18b','#f5c24b','#f5c24b','#f5c24b','#f5c24b','#f08a2c','#f08a2c','#e5383b'];
+const LVL=[0,501,751,901,1051,1201,1351,1531,1751,2001];
+const LVLC=['#e8ecef','#4fd18b','#4fd18b','#f5c24b','#f5c24b','#f5c24b','#f5c24b','#f08a2c','#f08a2c','#e5383b'];
 const lvlOf=e=>{let l=1;LVL.forEach((v,i)=>{if(e>=v)l=i+1});return l};
-const lvlHtml=e=>{const l=lvlOf(e);return `<span class="lvl" style="color:${LVLC[l-1]}" title="Уровень ${l}">${l}</span>`};
+const lvlHtml=(e,big)=>{const l=lvlOf(e),c=LVLC[l-1],sz=big?56:40;return `<svg class="lvl" width="${sz}" height="${sz}" viewBox="0 0 40 40" role="img" aria-label="Уровень ${l}"><title>Уровень ${l}</title><path d="M20 2 36 11v18L20 38 4 29V11z" fill="rgba(0,0,0,.45)" stroke="${c}" stroke-width="2.5"/><path d="M20 7 31.5 13.5v13L20 33 8.5 26.5v-13z" fill="${c}" opacity=".16"/>${Array.from({length:10},(_,i)=>`<rect x="${7.5+i*2.6}" y="34.6" width="1.9" height="2.6" rx=".6" fill="${i<l?c:'rgba(255,255,255,.18)'}"/>`).join('')}<text x="20" y="25" text-anchor="middle" font-family="Russo One,sans-serif" font-size="${l===10?13:15}" fill="${c}">${l}</text></svg>`};
 const avaHtml=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return `<span class="ava" style="background:hsl(${h} 60% 38%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
-$('#lvlLegend').innerHTML=LVL.map((v,i)=>`<span>${lvlHtml(v)} ${i<9?v+'–'+(LVL[i+1]-1):'2000+'}</span>`).join('');
+$('#lvlLegend').innerHTML=LVL.map((v,i)=>`<span>${lvlHtml(v,1)} ${i===0?'100–500':i<9?v+'–'+(LVL[i+1]-1):'2001+'} ELO</span>`).join('');
 let LB=[],lbPage=0;const PER=20;
 function drawLB(){const q=($('#lbSearch').value||'').trim().toLowerCase();const myCode=(()=>{try{return localStorage.getItem('mmCode')}catch(e){return null}})();
  const ranked=LB.map((x,i)=>({...x,rank:i+1}));const list=q?ranked.filter(x=>String(x.n).toLowerCase().includes(q)):ranked;
