@@ -290,6 +290,7 @@ $('#nick').addEventListener('input',e=>{const i=e.target;if(CYR.test(i.value)){c
 $('#nick').addEventListener('blur',()=>{if($('#nick').value)checkNick(true)});
 $('#contact').addEventListener('input',()=>{if($('#contact').classList.contains('invalid')||CYR.test($('#contact').value))checkContact(true)});
 $('#contact').addEventListener('blur',()=>{if($('#contact').value)checkContact(true)});
+$('#form').addEventListener('input',()=>{if($('#msg').classList.contains('ok'))msg('')});
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
