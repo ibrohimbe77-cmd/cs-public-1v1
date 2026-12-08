@@ -138,6 +138,7 @@ h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
 .f{display:grid;gap:6px}.f.wide{grid-column:1/-1}
 .f label{font-weight:500}
 .f small{color:var(--mute);font-size:13px}
+.f small.bad{color:#ff6b6e;font-weight:500}.f .invalid{border-color:#ff6b6e!important}.f .valid{border-color:#2fa86b!important}.pills.sm label{min-height:38px;padding:6px 12px;font-size:15px}
 .how{font-size:14px;color:var(--mute)}.how summary{cursor:pointer;color:var(--gold);font-weight:500;min-height:32px;display:flex;align-items:center}.how ol{margin:6px 0 0;padding-inline-start:20px}.how li{margin:3px 0}.how code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;color:var(--ink)}
 input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:90px;resize:vertical}
@@ -157,9 +158,12 @@ textarea{min-height:90px;resize:vertical}
   <h2>Заявка на дуэль 1×1</h2>
   <p class="sub">Заполни форму, и заявка придёт к uzz. uzz ответит тебе в Discord, Telegram или Steam.</p>
   <form class="form" id="form" novalidate>
-    <div class="f"><label for="nick">Твой код дружбы в CS2</label><input id="nick" name="nick" maxlength="20" required autocomplete="off" spellcheck="false" placeholder="Например: ABCDE-FGHJ" style="text-transform:uppercase;letter-spacing:.05em">
+    <div class="f"><label for="nick">Твой код дружбы в CS2</label><input id="nick" name="nick" maxlength="20" required autocomplete="off" spellcheck="false" placeholder="Например: ABCDE-FGHJ" inputmode="latin" aria-describedby="nickErr" style="letter-spacing:.05em"><small class="bad" id="nickErr" hidden></small>
       <details class="how"><summary>Где найти код дружбы?</summary><ol><li>Запусти CS2 и оставайся в главном меню.</li><li>Справа открой панель друзей (значок человечков вверху справа).</li><li>Нажми <b>«Добавить друга»</b> (человечек с плюсом).</li><li>Вверху окна будет <b>«Ваш код дружбы»</b> вида <code>ABCDE-FGHJ</code>. Нажми на значок копирования рядом с ним.</li><li>Вставь код в это поле (Ctrl+V).</li></ol></details></div>
-    <div class="f"><label for="contact">Как с тобой связаться</label><input id="contact" name="contact" maxlength="80" required placeholder="Discord, Telegram или Steam"><small>Сюда я напишу, когда приму вызов</small></div>
+    <div class="f"><span id="ctL" style="font-weight:500">Как с тобой связаться</span>
+      <div class="pills sm" role="radiogroup" aria-labelledby="ctL"><input type="radio" name="ctype" id="ct0" value="Telegram" checked><label for="ct0">Telegram</label><input type="radio" name="ctype" id="ct1" value="Discord"><label for="ct1">Discord</label><input type="radio" name="ctype" id="ct2" value="Steam"><label for="ct2">Steam</label></div>
+      <input id="contact" name="contact" maxlength="80" required autocomplete="off" spellcheck="false" aria-labelledby="ctL" aria-describedby="contactHint contactErr">
+      <small id="contactHint"></small><small class="bad" id="contactErr" hidden></small></div>
     <div class="f wide"><span id="mapL" style="font-weight:500">Карта</span><div class="pills" role="radiogroup" aria-labelledby="mapL" id="mapPills"></div></div>
     <div class="f wide"><span id="wL" style="font-weight:500">Оружие</span><div class="pills" role="radiogroup" aria-labelledby="wL" id="wPills"></div></div>
     <div class="f"><label for="score">До скольки фрагов</label><select id="score" name="score"><option>5</option><option selected>10</option><option>16</option><option>30</option></select></div>
@@ -257,19 +261,48 @@ requestAnimationFrame(tick);
 const TG_TOKEN='9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4',TG_CHAT='7735769803';
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+/* validation */
+const CT={
+ Telegram:{ph:'@username',hint:'Юзернейм Telegram: латиница, цифры и _, от 5 символов. Например @uzz_cs',
+  norm:v=>v.trim().replace(/^(https?:\/\/)?(www\.)?(t|telegram)\.me\//i,'').replace(/^@/,''),
+  test:v=>/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v),out:v=>'@'+v},
+ Discord:{ph:'username',hint:'Ник в Discord: строчная латиница, цифры, _ и точка, 2–32 символа. Например uzz.cs',
+  norm:v=>v.trim().replace(/^@/,'').toLowerCase(),
+  test:v=>/^(?!.*\.\.)[a-z0-9_.]{2,32}$/.test(v),out:v=>v},
+ Steam:{ph:'https://steamcommunity.com/id/…',hint:'Ссылка на профиль Steam: steamcommunity.com/id/… или /profiles/7656…',
+  norm:v=>v.trim().replace(/\/+$/,''),
+  test:v=>/^(https?:\/\/)?(www\.)?steamcommunity\.com\/(id\/[A-Za-z0-9_-]{2,32}|profiles\/7656\d{13})$/i.test(v),out:v=>/^https?:/i.test(v)?v:'https://'+v}};
+const ctype=()=>(document.querySelector('input[name=ctype]:checked')||{}).value||'Telegram';
+const setErr=(inp,errEl,t)=>{errEl.textContent=t;errEl.hidden=!t;inp.classList.toggle('invalid',!!t);inp.classList.toggle('valid',!t&&!!inp.value.trim());inp.setAttribute('aria-invalid',t?'true':'false')};
+const CYR=/[А-Яа-яЁё]/;
+function checkNick(show){const i=$('#nick'),v=i.value.trim();let e='';
+ if(!v)e='Вставь свой код дружбы из CS2';else if(CYR.test(v))e='Код дружбы пишется латиницей. Переключи раскладку на английскую';else if(!/^[A-Z0-9]{5}-[A-Z0-9]{4}$/.test(v))e='Неверный код. Он выглядит так: ABCDE-FGHJ (5 символов, дефис, 4 символа)';
+ if(show)setErr(i,$('#nickErr'),e);return e}
+function checkContact(show){const i=$('#contact'),c=CT[ctype()],raw=i.value.trim();let e='';
+ if(!raw)e='Укажи свой '+ctype();else if(CYR.test(raw))e='Пиши латиницей: русские буквы в '+ctype()+' не используются';else if(!c.test(c.norm(raw)))e='Не похоже на '+ctype()+'. '+c.hint;
+ if(show)setErr(i,$('#contactErr'),e);return e}
+const contactOut=()=>{const c=CT[ctype()];return ctype()+': '+c.out(c.norm($('#contact').value))};
+function applyCt(){const c=CT[ctype()];$('#contact').placeholder=c.ph;$('#contactHint').textContent=c.hint;if($('#contact').value.trim())checkContact(true);else setErr($('#contact'),$('#contactErr'),'')}
+document.querySelectorAll('input[name=ctype]').forEach(r=>r.addEventListener('change',applyCt));applyCt();
+$('#nick').addEventListener('input',e=>{const i=e.target;if(CYR.test(i.value)){checkNick(true);return}
+ const raw=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,9);const f=raw.length>5?raw.slice(0,5)+'-'+raw.slice(5):raw;
+ if(i.value!==f)i.value=f;if(i.classList.contains('invalid')||raw.length===9)checkNick(true)});
+$('#nick').addEventListener('blur',()=>{if($('#nick').value)checkNick(true)});
+$('#contact').addEventListener('input',()=>{if($('#contact').classList.contains('invalid')||CYR.test($('#contact').value))checkContact(true)});
+$('#contact').addEventListener('blur',()=>{if($('#contact').value)checkContact(true)});
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
-  const nick=(f.nick||'').trim().toUpperCase(),contact=(f.contact||'').trim();
-  if(!nick){msg('Вставь свой код дружбы из CS2');$('#nick').focus();return}
-  if(!contact){msg('Укажи, как с тобой связаться');$('#contact').focus();return}
+  const eN=checkNick(true),eC=checkContact(true);
+  if(eN||eC){msg(eN||eC);(eN?$('#nick'):$('#contact')).focus();return}
+  const nick=$('#nick').value.trim(),contact=contactOut();
   const btn=$('#send');btn.disabled=true;btn.textContent='Отправляю…';
   try{
     const text=['🎯 Новая заявка 1v1','','Код дружбы: '+nick,'Связь: '+contact,'Карта: '+mapName(f.map),'Оружие: '+f.weapon,'До фрагов: '+f.score,'Когда: '+fmtWhen(f.when),'Сообщение: '+((f.note||'').trim()||'—')].join('\n');
     const r=await fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:TG_CHAT,text})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw 0;
-    e.target.reset();msg('Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
+    e.target.reset();applyCt();['#nick','#contact'].forEach(q=>$(q).classList.remove('valid','invalid'));msg('Заявка отправлена! uzz напишет тебе в указанный контакт.',true);
   }catch(err){msg('Не удалось отправить. Проверь интернет и попробуй ещё раз.')}
   finally{btn.disabled=false;btn.textContent='Отправить заявку'}
 });
