@@ -41,7 +41,7 @@
   }
   function drawSlots() {
     const ws = weaponsFor(side); let html = '', cat = '';
-    for (const [n, w] of ws) { if (w.c !== cat) { cat = w.c; html += `<h4 class="ls-cat">${esc(CAT_RU[cat] || cat)}</h4>`; } html += slotHtml(n, n, w.b, false); }
+    for (const [n, w] of ws) { if (w.c !== cat) { cat = w.c; html += `<h4 class="ls-cat">${esc(CAT_RU[cat] || cat)}</h4>`; } html += slotHtml(n, n, w.b || ((w.s[w.s.length - 1] || {}).i), false); }
     $('#loSlots').innerHTML = DB ? html : '<p class="sub">Загружаю оружие…</p>';
     const m = sel.medal;
     $('#loRound').innerHTML = slotHtml('knife', 'Нож', '', true) + slotHtml('gloves', 'Перчатки', '', true) + slotHtml('agent', 'Агент', '', true) +
