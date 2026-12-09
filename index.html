@@ -267,18 +267,14 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 </style>
 <section class="card" id="find">
   <h2>Найти матч</h2>
-  <p class="sub">Как на FACEIT, только бесплатно: выбери режим и нажми «Найти матч». Когда наберутся игроки, сайт сам поделит команды и покажет коды дружбы для лобби.</p>
+  <p class="sub">Как на FACEIT, только бесплатно: выбери режим и нажми «Найти матч». Когда наберутся игроки, сайт сам поделит команды, а ты зайдёшь в игру к uzz через Steam.</p>
   <div class="mm">
     <div class="mm-modes" role="radiogroup" aria-label="Режим">
       <input type="radio" name="mmmode" id="mm1" value="1" checked><label for="mm1"><b>1×1</b><small data-mmcount="1">…</small></label>
       <input type="radio" name="mmmode" id="mm2" value="2"><label for="mm2"><b>2×2</b><small data-mmcount="2">…</small></label>
       <input type="radio" name="mmmode" id="mm5" value="5"><label for="mm5"><b>5×5</b><small data-mmcount="5">…</small></label>
     </div>
-    <div class="mm-row">
-      <div class="f"><label for="mmNick">Ник</label><input id="mmNick" maxlength="20" autocomplete="nickname" placeholder="Твой ник в CS2"></div>
-      <div class="f"><label for="mmCode">Код дружбы CS2</label><input id="mmCode" maxlength="10" autocomplete="off" spellcheck="false" placeholder="ABCDE-FGHJ"></div>
-    </div>
-    <p class="msg err" id="mmErr" hidden></p>
+        <p class="msg err" id="mmErr" hidden></p>
     <button class="btn mm-go" id="mmBtn" type="button">НАЙТИ МАТЧ</button>
     <button class="btn ghost" id="mmCancel" type="button" hidden>Отменить поиск</button>
     <div id="mmStatus" aria-live="polite"></div>
@@ -485,6 +481,6 @@ $('#form').addEventListener('submit',async e=>{
 <script>window.CS_SERVER=null;window.FB_CONFIG={databaseURL:'https://cs-public-1v1-default-rtdb.europe-west1.firebasedatabase.app',projectId:'cs-public-1v1'};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mm.js?v=9"></script>
+<script src="mm.js?v=10"></script>
 </body>
 </html>
