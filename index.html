@@ -73,6 +73,7 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
     <a href="#home">Главная</a>
     <a href="#rating">Рейтинг</a>
     <a href="#services">Услуги</a>
+    <a href="#skins">Скин недели</a>
     <a href="#rules">Правила</a>
     <a href="#maps">Карты</a>
     <a class="cta" href="#find">Найти матч</a>
@@ -99,6 +100,7 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
   <a href="#find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Найти матч</a>
   <a href="#rating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Рейтинг</a>
   <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Услуги</a>
+  <a href="#skins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>Скин недели</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
   <a href="#maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карты</a>
   <div class="who"><strong>uzz</strong>Хозяин сайта</div>
@@ -326,6 +328,30 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
   <div class="plans" id="servicesGrid"></div>
 </section>
 
+<style>
+.sk-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:end;margin-bottom:18px}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.sk{position:relative;display:grid;gap:6px;padding:18px;border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.sk.top{border:2px solid var(--gold);box-shadow:0 0 30px rgba(245,194,75,.2)}
+.sk-n{color:var(--mute);font-weight:700}.sk-w{color:var(--c);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.sk-s{font-family:"Russo One",sans-serif;font-weight:400;font-size:22px;overflow-wrap:anywhere}.sk-by{color:var(--mute);font-size:14px}
+.sk-vote{justify-self:start;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);cursor:pointer;font-weight:700}
+.sk-vote.on{background:var(--red);border-color:var(--red)}
+@media(max-width:760px){.sk-form{grid-template-columns:1fr}}
+</style>
+<section class="card" id="skins">
+  <h2>Скин недели</h2>
+  <p class="sub">Покажи свой любимый скин и голосуй за чужие. Скин с самым большим числом ❤ к концу недели становится «Скином недели».</p>
+  <form class="sk-form" id="skForm" novalidate>
+    <div class="f"><label for="skN">Ник</label><input id="skN" maxlength="20" autocomplete="nickname" placeholder="Твой ник"></div>
+    <div class="f"><label for="skW">Оружие</label><select id="skW"></select></div>
+    <div class="f"><label for="skS">Название скина</label><input id="skS" maxlength="60" autocomplete="off" placeholder="Например: Neon Rider"></div>
+    <button class="btn" id="skBtn" type="submit">Предложить</button>
+    <p class="msg" id="skMsg" hidden style="grid-column:1/-1"></p>
+  </form>
+  <div class="sk-grid" id="skList"><p class="sub">Загружаю скины…</p></div>
+</section>
+
 <section class="card" id="rules">
   <h2>Правила дуэли</h2>
   <p class="sub">Простые правила, чтобы было честно и весело</p>
@@ -482,5 +508,6 @@ $('#form').addEventListener('submit',async e=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="mm.js?v=10"></script>
+<script src="skins.js?v=1"></script>
 </body>
 </html>
