@@ -56,14 +56,15 @@
 
   async function join() {
     showErr('');
-    const nick = isOwner() ? 'uzz' : anon, code = isOwner() ? OWNER_CODE : '';
+    const vs = window.VIP && VIP.state(), pr = !vs ? 0 : vs.t === 'lite' ? 1 : 2;
+    const nick = isOwner() ? 'uzz' : (vs ? VIP.NAMES[vs.t].split(' ')[0] + ' ' : '') + anon, code = isOwner() ? OWNER_CODE : '';
     const mode = ui.mode(), need = MODES[mode].need;
     state.mode = mode; state.searching = true; state.t0 = Date.now();
     ui.btn.hidden = true; ui.cancel.hidden = false; ui.match.hidden = true;
     document.querySelectorAll('input[name=mmmode]').forEach(r => r.disabled = true);
     renderSearching(); state.timer = setInterval(renderSearching, 1000);
 
-    const me = { n: nick.slice(0, 20), c: code, t: firebase.database.ServerValue.TIMESTAMP };
+    const me = { n: nick.slice(0, 20), c: code, p: pr, t: firebase.database.ServerValue.TIMESTAMP };
     const qRef = db.ref('mm/' + mode + '/q/' + pid);
     qRef.onDisconnect().remove();
     let createdMatch = null;
@@ -72,9 +73,9 @@
         node = node || {}; node.q = node.q || {}; node.a = node.a || {}; node.m = node.m || {};
         const now = Date.now();
         for (const k of Object.keys(node.q)) if (now - (node.q[k].t || now) > STALE) delete node.q[k];
-        node.q[pid] = { n: me.n, c: me.c, t: now };
+        node.q[pid] = { n: me.n, c: me.c, t: now, p: me.p || 0 };
         delete node.a[pid];
-        const ids = Object.keys(node.q).sort((x, y) => node.q[x].t - node.q[y].t);
+        const ids = Object.keys(node.q).sort((x, y) => (node.q[y].p || 0) - (node.q[x].p || 0) || node.q[x].t - node.q[y].t);
         // never put two entries with the same friend code into one match
         const pick = []; const seen = new Set();
         for (const k of ids) { const key = node.q[k].c || k; if (seen.has(key)) continue; seen.add(key); pick.push(k); if (pick.length === need) break; }
