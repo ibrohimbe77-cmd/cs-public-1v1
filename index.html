@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>uzz public — бесплатный поиск матча 1×1, 2×2, 5×5 в CS2</title>
-<meta name="description" content="uzz public: бесплатные приватки 1×1, 2×2, 5×5 как на FACEIT, и рейтинг ELO в CS2. Выбери карту (aim_map, Dust II, Mirage, awp_lego_2), оружие и время — заявка придёт в Telegram.">
+<meta name="description" content="uzz public: бесплатные приватки 1×1, 2×2, 5×5 как на FACEIT, рейтинг ELO и тренировки по CS2. Выбери карту (aim_map, Dust II, Mirage, awp_lego_2), оружие и время — заявка придёт в Telegram.">
 <meta name="keywords" content="cs 1v1, cs2 1v1, 1 на 1 кс, дуэль cs2, uzz, aim_map, awp_lego_2">
 <meta name="google-site-verification" content="Vl3b0i7ZYAmgTCKrDvCJavuj4ykcgKK52w4DhaNwLiI" />
 <meta property="og:site_name" content="uzz public">
@@ -73,6 +73,7 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
     <a href="#home">Главная</a>
     <a href="#private">Приватки</a>
     <a href="#rating">Рейтинг</a>
+    <a href="#training">Тренировки</a>
     <a href="#services">Услуги</a>
     <a href="#rules">Правила</a>
     <a href="#maps">Карты</a>
@@ -100,6 +101,7 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
   <a href="#find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Найти матч</a>
   <a href="#private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/></svg>Приватки</a>
   <a href="#rating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Рейтинг</a>
+  <a href="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.8 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg>Тренировки</a>
   <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Услуги</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
   <a href="#maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карты</a>
@@ -329,11 +331,16 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
   <details class="lvl-legend" open><summary>Сколько ELO нужно для уровня?</summary><div id="lvlLegend"></div></details>
 </section>
 
-
+<section class="card" id="training">
+  <h2>Тренировки с uzz</h2>
+  <p class="sub">Хочешь играть сильнее? Выбери формат, отправь заявку, и uzz напишет тебе в Telegram, когда и как оплатить.</p>
+  <div class="plans" id="plans"></div>
+  <p class="pay">Оплата после подтверждения: uzz пришлёт реквизиты (Click, Payme или перевод на карту). Деньги на сайте не списываются.</p>
+</section>
 
 <section class="card" id="services">
   <h2>Услуги uzz</h2>
-  <p class="sub">Сделаю для тебя рекламный ролик или сайт. Выбери услугу, опиши в форме, что нужно, и uzz напишет тебе в Telegram.</p>
+  <p class="sub">Сделаю для тебя логотип, аватарку, рекламный ролик или сайт. Выбери услугу, опиши в форме, что нужно, и uzz напишет тебе в Telegram.</p>
   <div class="plans" id="servicesGrid"></div>
 </section>
 
@@ -403,10 +410,16 @@ const PLANS=[
  {id:'duel',priv:1,team:1,name:'Приватка 1×1',price:0,unit:'',tag:'',items:['Ты против uzz','Карта и оружие на выбор','Демо матча в подарок']},
  {id:'p2',priv:1,team:2,name:'Приватка 2×2',price:0,unit:'',tag:'',items:['Твоя двойка против двойки uzz','Закрытое лобби по коду дружбы','Демо матча обеим командам']},
  {id:'p5',priv:1,team:5,name:'Приватка 5×5',price:0,unit:'',tag:'Хит',items:['Полноценный матч 5 на 5','uzz собирает лобби и следит за честной игрой','Демо матча обеим командам']},
+ {id:'demo',name:'Разбор демо',price:15000,unit:'за демо',tag:'',items:['Пришли демо своей игры','uzz разберёт ошибки голосом','Советы по прицелу и позициям']},
+ {id:'coach',name:'Тренировка 1 час',price:25000,unit:'за час',tag:'Популярно',items:['Аим, спреи, позиции','Дуэли с разбором после','Упражнения на неделю']},
+ {id:'pack',name:'Пакет 5 тренировок',price:100000,unit:'за 5 часов',tag:'Выгодно',items:['5 тренировок по часу','Скидка 20%','План роста от uzz']},
+ {id:'logo',svc:1,name:'Логотип',price:20000,unit:'',tag:'',items:['Логотип для ника, клана или канала','2 варианта на выбор','Файлы PNG и SVG']},
+ {id:'avatar',svc:1,name:'Аватарка и баннер',price:15000,unit:'',tag:'',items:['Для Steam, Twitch, YouTube или Telegram','В твоём стиле и цветах']},
  {id:'reel',svc:1,name:'Рекламный ролик',price:30000,unit:'',tag:'Хит',items:['Вертикальное видео для Reels и TikTok','Музыка, эффекты и голос','Как реклама этого сайта']},
  {id:'site',svc:1,name:'Сайт для клана или игрока',price:100000,unit:'',tag:'',items:['Как этот сайт: меню, формы, дизайн','Заявки приходят в твой Telegram','Хостинг бесплатно']}];
 const fmtPrice=v=>v?v.toLocaleString('ru-RU')+' сум':'Бесплатно';
 const card=p=>`<article class="plan${(p.tag==='Популярно'||p.tag==='Хит')?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.svc?'Заказать':p.priv?(p.team>1?'Записать команду':'Бросить вызов'):'Записаться'}</a></article>`;
+$('#plans').innerHTML=PLANS.filter(p=>!p.svc&&!p.priv).map(card).join('');
 $('#privGrid').innerHTML=PLANS.filter(p=>p.priv).map(card).join('');
 $('#servicesGrid').innerHTML=PLANS.filter(p=>p.svc).map(card).join('');
 $('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${i===0?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
@@ -416,7 +429,7 @@ function applyKind(){const pl=planOf(),svc=!!pl.svc,n=pl.team||1;gameFields().fo
  const ml=$('#mateList');if(ml.children.length!==n-1){ml.innerHTML=Array.from({length:Math.max(0,n-1)},(_,i)=>`<input class="mate" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Игрок ${i+2}: ABCDE-FGHJ" aria-label="Код дружбы игрока ${i+2}">`).join('')}$('#note').placeholder=svc?'Опиши, что нужно: ник, цвета, стиль, примеры':'Например: играю по вечерам, пинг около 40'}
 document.addEventListener('change',e=>{if(e.target.name==='kind')applyKind()});
 const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
-['#servicesGrid','#privGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
+['#plans','#servicesGrid','#privGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
 const LVL=[0,501,751,901,1051,1201,1351,1531,1751,2001];
 const LVLC=['#e8ecef','#4fd18b','#4fd18b','#f5c24b','#f5c24b','#f5c24b','#f5c24b','#f08a2c','#f08a2c','#e5383b'];
 const lvlOf=e=>{let l=1;LVL.forEach((v,i)=>{if(e>=v)l=i+1});return l};
