@@ -15,6 +15,9 @@
   let DB = null, side = 'T', slot = null, q = '', shown = 48, kf = '';
   let sel = { T: {}, CT: {}, medal: 0 }; try { sel = Object.assign(sel, JSON.parse(store.get('loSel3') || '{}')) } catch (e) { }
   const save = () => store.set('loSel3', JSON.stringify(sel));
+  // Медаль-уровень может выбирать только хозяин сайта (uzz)
+  const OWNER = ['p23adrvqsmxez32vn', 'py05gcbzymxez1wvi'].includes(store.get('mm_pid')) || store.get('mm_owner') === '1';
+  if (!OWNER && sel.medal) { sel.medal = 0; save(); }
 
   function weaponsFor(sd) {
     if (!DB) return [];
@@ -44,12 +47,13 @@
     for (const [n, w] of ws) { if (w.c !== cat) { cat = w.c; html += `<h4 class="ls-cat">${esc(CAT_RU[cat] || cat)}</h4>`; } html += slotHtml(n, n, w.b || ((w.s[w.s.length - 1] || {}).i), false); }
     $('#loSlots').innerHTML = DB ? html : '<p class="sub">Загружаю оружие…</p>';
     const m = sel.medal;
-    $('#loRound').innerHTML = slotHtml('knife', 'Нож', '', true) + slotHtml('gloves', 'Перчатки', '', true) + slotHtml('agent', 'Агент', '', true) +
-      `<button type="button" class="ls round${slot === 'medal' ? ' on' : ''}" data-slot="medal" style="--r:${m ? LVL_C[m - 1] : 'rgba(255,255,255,.14)'}">${m ? badge(m, 70) : '<span class="ls-plus">+</span>'}<span class="ls-w">Медаль</span>${m ? `<span class="ls-s">Уровень ${m}</span>` : ''}</button>`;
+    $('#loRound').innerHTML = slotHtml('knife', 'Нож', '', true) + slotHtml('gloves', 'Перчатки', '', true) + slotHtml('agent', 'Агент', '', true) + (!OWNER ? '' :
+      `<button type="button" class="ls round${slot === 'medal' ? ' on' : ''}" data-slot="medal" style="--r:${m ? LVL_C[m - 1] : 'rgba(255,255,255,.14)'}">${m ? badge(m, 70) : '<span class="ls-plus">+</span>'}<span class="ls-w">Медаль</span>${m ? `<span class="ls-s">Уровень ${m}</span>` : ''}</button>`);
   }
   function drawPicker() {
     const box = $('#loPicker');
-    if (!slot) { box.innerHTML = '<p class="sub">Нажми на любое оружие, нож, перчатки, агента или медаль — здесь появятся все варианты.</p>'; return; }
+    if (!slot) { box.innerHTML = `<p class="sub">Нажми на любое оружие, нож, перчатки, агента${OWNER ? ' или медаль' : ''} — здесь появятся все варианты.</p>`; return; }
+    if (slot === 'medal' && !OWNER) { slot = null; return drawPicker(); }
     if (slot === 'medal') {
       box.innerHTML = `<h3>Медаль — уровень</h3><div class="pk-grid">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="pk${sel.medal === i + 1 ? ' on' : ''}" data-lvl="${i + 1}" style="--r:${LVL_C[i]}">${badge(i + 1, 80)}<span>Уровень ${i + 1}</span></button>`).join('')}</div>`;
       return;
@@ -72,7 +76,7 @@
   function pick(e) { const b = e.target.closest('[data-slot]'); if (!b) return; slot = b.dataset.slot; q = ''; kf = ''; shown = 48; drawAll(); $('#loPicker').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   $('#loPicker').addEventListener('input', e => { if (e.target.id === 'loSearch') { q = e.target.value.trim().toLowerCase(); shown = 48; drawPicker(); } });
   $('#loPicker').addEventListener('click', e => {
-    const lv = e.target.closest('[data-lvl]'); if (lv) { sel.medal = +lv.dataset.lvl; save(); drawSlots(); drawPicker(); return; }
+    const lv = e.target.closest('[data-lvl]'); if (lv && OWNER) { sel.medal = +lv.dataset.lvl; save(); drawSlots(); drawPicker(); return; }
     if (e.target.closest('[data-more]')) { shown += 48; drawPicker(); return; }
     if (e.target.closest('[data-all]')) { shown = 99999; drawPicker(); return; }
     const ch = e.target.closest('[data-kf]'); if (ch) { kf = ch.dataset.kf; shown = 48; drawPicker(); return; }
@@ -83,7 +87,7 @@
   });
   $('#loCopy').addEventListener('click', async e => {
     const lines = ['T', 'CT'].flatMap(sd => Object.entries(sel[sd]).map(([k, v]) => `${sd} · ${label(k)}: ${v.n}`));
-    if (sel.medal) lines.push('Медаль: уровень ' + sel.medal);
+    if (OWNER && sel.medal) lines.push('Медаль: уровень ' + sel.medal);
     const text = 'Мой лоадаут на uzz public:\n' + (lines.join('\n') || 'пока стандарт') + '\nhttps://ibrohimbe77-cmd.github.io/cs-public-1v1/';
     try { await navigator.clipboard.writeText(text); e.target.textContent = 'Скопировано ✓'; } catch (er) { e.target.textContent = 'Не получилось'; }
     setTimeout(() => e.target.textContent = 'Скопировать лоадаут', 1500);

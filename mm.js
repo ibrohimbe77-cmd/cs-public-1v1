@@ -4,13 +4,14 @@
   const SERVER = window.CS_SERVER || null; // {ip:'1.2.3.4:27015', password:'...'}
   const TG_TOKEN = '9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4', TG_CHAT = '7735769803';
   const MODES = { '1': { need: 2, name: '1×1' }, '2': { need: 4, name: '2×2' }, '5': { need: 10, name: '5×5' } };
-  const MAPS = ['aim_map', 'Dust II', 'Mirage', 'awp_lego_2'];
+  const MAPS = ['aim_map', 'Dust II', 'Mirage', 'awp_lego_2', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Train', 'Overpass', 'Vertigo'];
+  const TEAM_MAPS = ['Dust II', 'Mirage', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Train', 'Overpass', 'Vertigo'];
   const STALE = 15 * 60 * 1000;
   const OWNER_CODE = 'AAATS-P8JJ';
   const OWNER_PIDS = ['p23adrvqsmxez32vn', 'py05gcbzymxez1wvi'];
   const START_CMD = 'mp_autoteambalance 0; mp_limitteams 0; mp_warmup_end; mp_restartgame 3';
   function hostCmd(map, mode) {
-    const id = { 'Dust II': 'de_dust2', 'Mirage': 'de_mirage', 'aim_map': 'aim_map', 'awp_lego_2': 'awp_lego_2' }[map] || 'de_dust2';
+    const id = { 'Dust II': 'de_dust2', 'Mirage': 'de_mirage', 'aim_map': 'aim_map', 'awp_lego_2': 'awp_lego_2', 'Inferno': 'de_inferno', 'Nuke': 'de_nuke', 'Ancient': 'de_ancient', 'Anubis': 'de_anubis', 'Train': 'de_train', 'Overpass': 'de_overpass', 'Vertigo': 'de_vertigo' }[map] || 'de_dust2';
     const gm = mode === '5' ? 'game_type 0; game_mode 1' : 'game_type 0; game_mode 2';
     return `sv_lan 0; ${gm}; mp_autoteambalance 0; mp_limitteams 0; mp_warmup_pausetimer 1; map ${id}`;
   }
@@ -86,7 +87,7 @@
           const ui = sh.findIndex(k => node.q[k].c === OWNER_CODE || String(node.q[k].n).toLowerCase() === 'uzz');
           if (ui > 0) sh.unshift(sh.splice(ui, 1)[0]); // uzz всегда капитан команды A
           const players = sh.map((k, i) => ({ id: k, n: node.q[k].n, c: node.q[k].c, team: i < need / 2 ? 'A' : 'B' }));
-          node.m[mid] = { mode, map: mode === '1' ? MAPS[Math.floor(Math.random() * 4)] : MAPS[1 + Math.floor(Math.random() * 2)], players, t: now, res: '' };
+          node.m[mid] = { mode, map: mode === '1' ? MAPS[Math.floor(Math.random() * MAPS.length)] : TEAM_MAPS[Math.floor(Math.random() * TEAM_MAPS.length)], players, t: now, res: '' };
           for (const k of pick) { node.a[k] = mid; delete node.q[k]; }
           createdMatch = mid;
         }
