@@ -137,9 +137,7 @@
     const iAmHost = isOwner();
     const team = t => m.players.filter(p => p.team === t).map(p => `<li${p.id === pid ? ' class="me"' : ''}><span>${esc(p.n)}${p.id === pid ? ' (ты)' : ''}</span></li>`).join('');
     const res = '';
-    ui.match.hidden = false;
-    ui.match.innerHTML = `<h3>Матч найден! ${MODES[mode].name} · ${esc(m.map)}</h3>
-      ${SERVER ? '' : `<div class="mm-connect"><b class="mm-ctitle">КОННЕКТ ${iAmHost ? '— ты хост, вставь в консоль CS2 (~)' : '— заходи к uzz через Steam'}</b>
+    const hostHtml = `<div class="mm-connect"><b class="mm-ctitle">КОННЕКТ ${iAmHost ? '— ты хост, вставь в консоль CS2 (~)' : '— заходи к uzz через Steam'}</b>
         ${iAmHost ? `<ol class="mm-steps"><li>Нажми «Скопировать коннект», в CS2 открой консоль (~), вставь и нажми Enter — запустится карта:</li></ol>
         <code>${esc(hostCmd(m.map, m.mode))}</code><div class="mm-cbtns"><button type="button" class="btn mm-copy" data-code="${esc(hostCmd(m.map, m.mode))}">Скопировать коннект</button></div>
         <ol class="mm-steps" start="2"><li>Игроки добавляют тебя по коду ${OWNER_CODE} и заходят через Steam. Прими заявки в друзья.</li><li>Когда все зайдут, вставь вторую команду, чтобы начать матч:</li></ol>
@@ -148,9 +146,12 @@
         <div class="mm-cbtns"><code>${OWNER_CODE}</code><button type="button" class="btn mm-copy" data-code="${OWNER_CODE}">Скопировать код uzz</button></div>
         <ol class="mm-steps" start="2"><li>Steam → Друзья → <b>uzz</b> → «Присоединиться к игре».</li><li>Выбери сторону: команда ${myTeam === 'A' ? 'A — CT' : 'B — T'}.</li></ol>`}
         ${/aim_map|awp_lego/.test(m.map) ? '<small>Карта из Мастерской Steam: подпишись на неё заранее в Мастерской CS2.</small>' : ''}
-      </div>`}
-      <div class="mm-teams"><div><h4>Команда A</h4><ul>${team('A')}</ul></div><div class="mm-vs">VS</div><div><h4>Команда B</h4><ul>${team('B')}</ul></div></div>
+      </div>`;
+    ui.match.hidden = false;
+    ui.match.innerHTML = `<h3>Матч найден! ${MODES[mode].name} · ${esc(m.map)}</h3>
       ${SERVER ? `<div class="mm-connect"><b>Сервер матча</b><code>connect ${esc(SERVER.ip)}${SERVER.password ? '; password ' + esc(SERVER.password) : ''}</code><div class="mm-cbtns"><a class="btn" href="steam://connect/${esc(SERVER.ip)}${SERVER.password ? '/' + encodeURIComponent(SERVER.password) : ''}">ПОДКЛЮЧИТЬСЯ</a><button type="button" class="btn ghost mm-copy" data-code="connect ${esc(SERVER.ip)}${SERVER.password ? '; password ' + esc(SERVER.password) : ''}">Скопировать команду</button></div><small>Кнопка запустит CS2 и подключит к серверу. Или вставь команду в консоль (~).</small></div>` : ''}
+      ${SERVER ? `<details class="mm-alt"><summary>Сервер не отвечает? Играй через хоста uzz</summary>${hostHtml}</details>` : hostHtml}
+      <div class="mm-teams"><div><h4>Команда A</h4><ul>${team('A')}</ul></div><div class="mm-vs">VS</div><div><h4>Команда B</h4><ul>${team('B')}</ul></div></div>
       ${res}
       <button type="button" class="btn ghost" id="mmAgain">Искать новый матч</button>`;
   }
