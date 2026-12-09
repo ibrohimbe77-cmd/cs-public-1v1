@@ -365,6 +365,7 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 .pk{display:grid;justify-items:center;gap:3px;padding:10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--r) 60%,transparent);border-bottom:4px solid var(--r);background:linear-gradient(180deg,rgba(255,255,255,.05),color-mix(in srgb,var(--r) 18%,transparent));color:var(--ink);cursor:pointer;text-align:center}
 .pk.on{outline:3px solid var(--gold)}.pk img{width:100%;aspect-ratio:4/3;object-fit:contain}
 .pk span{font-weight:700;font-size:13px;overflow-wrap:anywhere}.pk small{color:var(--mute);font-size:12px}
+.pk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pk-chip{min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;font-size:14px}.pk-chip.on{background:var(--red);border-color:var(--red)}.pk-count{color:var(--mute);font-size:14px;margin:0 0 8px}
 .lo-note{color:var(--mute);font-size:14px;margin-top:10px}
 @media(max-width:600px){.lo-round{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -549,6 +550,6 @@ $('#form').addEventListener('submit',async e=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="mm.js?v=10"></script>
 <script src="skins.js?v=1"></script>
-<script src="loadout.js?v=4"></script>
+<script src="loadout.js?v=5"></script>
 </body>
 </html>
