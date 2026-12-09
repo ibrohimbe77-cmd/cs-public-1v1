@@ -33,6 +33,29 @@
   };
   const showErr = t => { ui.err.textContent = t; ui.err.hidden = !t; };
 
+  // Матч против ботов: сразу на сервер uzz public, без очереди и без ELO
+  const botsBtn = $('#mmBots');
+  if (botsBtn) {
+    if (!SERVER) botsBtn.hidden = true;
+    botsBtn.addEventListener('click', () => {
+      if (!SERVER) return;
+      const cmd = 'connect ' + SERVER.ip + (SERVER.password ? '; password ' + SERVER.password : '');
+      ui.match.hidden = false;
+      ui.match.innerHTML = `<h3>Матч против ботов · Dust II</h3>
+        <div class="mm-connect"><b>Сервер uzz public</b><code>${esc(cmd)}</code>
+        <div class="mm-cbtns"><a class="btn" href="steam://connect/${esc(SERVER.ip)}${SERVER.password ? '/' + encodeURIComponent(SERVER.password) : ''}">ПОДКЛЮЧИТЬСЯ</a>
+        <button type="button" class="btn ghost mm-copy" data-code="${esc(cmd)}">Скопировать команду</button></div>
+        <small>Боты занимают свободные места и уходят, когда заходят живые игроки. Рейтинг ELO за игру с ботами не меняется.</small></div>
+        <button type="button" class="btn ghost" id="mmBotsClose">Закрыть</button>`;
+      ui.match.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    ui.match.addEventListener('click', async e => {
+      if (e.target.id === 'mmBotsClose') { ui.match.hidden = true; ui.match.innerHTML = ''; return; }
+      const c = e.target.closest('.mm-copy');
+      if (c && !window.firebase) { try { await navigator.clipboard.writeText(c.dataset.code); c.textContent = 'Скопировано ✓'; } catch (er) { } }
+    });
+  }
+
   if (!FB_CONFIG || !window.firebase) { ui.status.textContent = 'Поиск матча временно недоступен.'; ui.btn.disabled = true; return; }
   firebase.initializeApp(FB_CONFIG);
   const db = firebase.database();

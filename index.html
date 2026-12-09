@@ -270,6 +270,7 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 .mm-connect code{font-size:16px;overflow-wrap:anywhere;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:8px}
 .mm-cbtns{display:flex;flex-wrap:wrap;gap:8px}.mm-steps{margin:4px 0;padding-inline-start:20px}.mm-steps li{margin:3px 0}.mm-connect small{color:var(--mute)}
 .mm-alt{margin:8px 0}.mm-alt summary{cursor:pointer;color:var(--mute);font-size:14px}
+.mm-bots{margin-top:8px}
 @media(max-width:600px){.mm-row{grid-template-columns:1fr}.mm-teams{grid-template-columns:1fr}.mm-vs{justify-self:center}}
 </style>
 <section class="card" id="find">
@@ -284,6 +285,7 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
         <p class="msg err" id="mmErr" hidden></p>
     <button class="btn mm-go" id="mmBtn" type="button">НАЙТИ МАТЧ</button>
     <button class="btn ghost" id="mmCancel" type="button" hidden>Отменить поиск</button>
+    <button class="btn ghost mm-bots" id="mmBots" type="button">🤖 ИГРАТЬ ПРОТИВ БОТОВ</button>
     <div id="mmStatus" aria-live="polite"></div>
     <div id="mmMatch" hidden aria-live="polite"></div>
   </div>
@@ -593,7 +595,7 @@ $('#form').addEventListener('submit',async e=>{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="vip.js?v=1"></script>
-<script src="mm.js?v=14"></script>
+<script src="mm.js?v=15"></script>
 <script src="skins.js?v=2"></script>
 <script src="loadout.js?v=6"></script>
 </body>
