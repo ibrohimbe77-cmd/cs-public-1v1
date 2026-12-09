@@ -71,7 +71,6 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
   </a>
   <nav class="nav" aria-label="Главное меню">
     <a href="#home">Главная</a>
-    <a href="#private">Приватки</a>
     <a href="#rating">Рейтинг</a>
     <a href="#services">Услуги</a>
     <a href="#rules">Правила</a>
@@ -98,7 +97,6 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
   <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
   <a href="#challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>Заявка 1×1</a>
   <a href="#find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Найти матч</a>
-  <a href="#private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/></svg>Приватки</a>
   <a href="#rating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Рейтинг</a>
   <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Услуги</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
@@ -125,9 +123,9 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
 <section class="hero" id="home">
   <div>
     <p style="margin:0 0 10px;color:var(--gold);font-weight:700">Хозяин сайта: uzz</p>
-    <h1>Новогодняя дуэль <span>1 на 1</span></h1>
-    <p>Думаешь, переиграешь uzz? Выбери карту, оружие и время, отправь заявку, и я отвечу. Проигравший поздравляет победителя с Новым годом в общем чате.</p>
-    <div class="row"><a class="btn" href="#find">Найти матч</a><a class="btn ghost" href="#challenge">Вызвать uzz</a></div>
+    <h1>Новогодний <span>паблик</span></h1>
+    <p>Бесплатный поиск матча 1×1, 2×2 и 5×5 с uzz: жми «Найти матч», заходи в игру и поднимай свой уровень. С Новым годом! 🎄</p>
+    <div class="row"><a class="btn" href="#find">Найти матч</a><a class="btn ghost" href="#services">Услуги</a></div>
   </div>
   <svg class="scene" viewBox="0 0 520 340" role="img" aria-label="Два ёлочных шара, синий CT и оранжевый T, висят на гирлянде друг напротив друга">
     <defs>
@@ -177,8 +175,8 @@ textarea{min-height:90px;resize:vertical}
 @media(max-width:600px){.form{grid-template-columns:1fr}}
 </style>
 <section class="card" id="challenge">
-  <h2>Заявка uzz</h2>
-  <p class="sub">Заполни форму, и заявка придёт к uzz. uzz ответит тебе в Discord, Telegram или Steam.</p>
+  <h2>Заказ у uzz</h2>
+  <p class="sub">Выбери услугу, опиши, что нужно, и заказ придёт к uzz. uzz ответит тебе в Discord, Telegram или Steam.</p>
   <form class="form" id="form" novalidate>
     <div class="f wide"><span id="kindL" style="font-weight:500">Что хочешь</span><div class="pills" role="radiogroup" aria-labelledby="kindL" id="kindPills"></div></div>
     <div class="f"><label for="nick" id="nickLabel">Твой код дружбы в CS2</label><input id="nick" name="nick" maxlength="20" required autocomplete="off" spellcheck="false" placeholder="Например: ABCDE-FGHJ" inputmode="latin" aria-describedby="nickErr" style="letter-spacing:.05em"><small class="bad" id="nickErr" hidden></small>
@@ -288,12 +286,7 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
   </div>
 </section>
 
-<section class="card" id="private">
-  <h2>Приватки 1×1, 2×2, 5×5 — бесплатно</h2>
-  <p class="sub">Как FACEIT, только у нас и бесплатно: записываешь себя или команду, uzz собирает закрытое лобби, присылает приглашение и время, а после матча результат попадает в рейтинг.</p>
-  <div class="plans" id="privGrid"></div>
-  <p class="pay">Все приватки бесплатные. Каждый матч пишется в демо, за читы — бан с сайта.</p>
-</section>
+
 
 <style>
 .lb{width:100%;border-collapse:collapse;font-size:16px}
@@ -400,14 +393,10 @@ const TG_TOKEN='9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4',TG_CHAT='7735769
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
 const PLANS=[
- {id:'duel',priv:1,team:1,name:'Приватка 1×1',price:0,unit:'',tag:'',items:['Ты против uzz','Карта и оружие на выбор','Демо матча в подарок']},
- {id:'p2',priv:1,team:2,name:'Приватка 2×2',price:0,unit:'',tag:'',items:['Твоя двойка против двойки uzz','Закрытое лобби по коду дружбы','Демо матча обеим командам']},
- {id:'p5',priv:1,team:5,name:'Приватка 5×5',price:0,unit:'',tag:'Хит',items:['Полноценный матч 5 на 5','uzz собирает лобби и следит за честной игрой','Демо матча обеим командам']},
  {id:'reel',svc:1,name:'Рекламный ролик',price:30000,unit:'',tag:'Хит',items:['Вертикальное видео для Reels и TikTok','Музыка, эффекты и голос','Как реклама этого сайта']},
  {id:'site',svc:1,name:'Сайт для клана или игрока',price:100000,unit:'',tag:'',items:['Как этот сайт: меню, формы, дизайн','Заявки приходят в твой Telegram','Хостинг бесплатно']}];
 const fmtPrice=v=>v?v.toLocaleString('ru-RU')+' сум':'Бесплатно';
 const card=p=>`<article class="plan${(p.tag==='Популярно'||p.tag==='Хит')?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.svc?'Заказать':p.priv?(p.team>1?'Записать команду':'Бросить вызов'):'Записаться'}</a></article>`;
-$('#privGrid').innerHTML=PLANS.filter(p=>p.priv).map(card).join('');
 $('#servicesGrid').innerHTML=PLANS.filter(p=>p.svc).map(card).join('');
 $('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${i===0?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
 const gameFields=()=>[$('#mapPills').parentElement,$('#wPills').parentElement,$('#score').parentElement,$('#nick').parentElement];
@@ -415,8 +404,9 @@ function applyKind(){const pl=planOf(),svc=!!pl.svc,n=pl.team||1;gameFields().fo
  $('#mates').hidden=svc||n<2;$('#nickLabel').textContent=n>1?'Код дружбы капитана (твой)':'Твой код дружбы в CS2';
  const ml=$('#mateList');if(ml.children.length!==n-1){ml.innerHTML=Array.from({length:Math.max(0,n-1)},(_,i)=>`<input class="mate" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Игрок ${i+2}: ABCDE-FGHJ" aria-label="Код дружбы игрока ${i+2}">`).join('')}$('#note').placeholder=svc?'Опиши, что нужно: ник, цвета, стиль, примеры':'Например: играю по вечерам, пинг около 40'}
 document.addEventListener('change',e=>{if(e.target.name==='kind')applyKind()});
+setTimeout(applyKind,0);
 const planOf=()=>PLANS.find(p=>p.id===((document.querySelector('input[name=kind]:checked')||{}).value))||PLANS[0];
-['#servicesGrid','#privGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
+['#servicesGrid'].forEach(q=>$(q).addEventListener('click',e=>{const a=e.target.closest('[data-plan]');if(!a)return;const r=document.querySelector(`input[name=kind][value="${a.dataset.plan}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}));
 const LVL=[0,501,751,901,1051,1201,1351,1531,1751,2001];
 const LVLC=['#e8ecef','#4fd18b','#4fd18b','#f5c24b','#f5c24b','#f5c24b','#f5c24b','#f08a2c','#f08a2c','#e5383b'];
 const lvlOf=e=>{let l=1;LVL.forEach((v,i)=>{if(e>=v)l=i+1});return l};
