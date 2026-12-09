@@ -1,7 +1,7 @@
 /* Поиск матча как на FACEIT: очередь 1×1 / 2×2 / 5×5 в Firebase Realtime Database */
 (function () {
   const FB_CONFIG = window.FB_CONFIG;
-  const SERVER = window.CS_SERVER || null; // {ip:'1.2.3.4:27015', password:'...'}
+  const SERVER0 = window.CS_SERVER || null; // {ip:'1.2.3.4:27015', password:'...'}
   const TG_TOKEN = '9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4', TG_CHAT = '7735769803';
   const MODES = { '1': { need: 2, name: '1×1' }, '2': { need: 4, name: '2×2' }, '5': { need: 10, name: '5×5' } };
   const MAPS = ['aim_map', 'Dust II', 'Mirage', 'awp_lego_2', 'Inferno', 'Nuke', 'Ancient', 'Anubis', 'Train', 'Overpass', 'Vertigo'];
@@ -26,6 +26,8 @@
 
   if (location.hash === '#uzz-host') store.set('mm_owner', '1');
   const isOwner = () => OWNER_PIDS.includes(pid) || store.get('mm_owner') === '1';
+  // сервер стоит на компьютере uzz: ему подключаться локально
+  const SERVER = SERVER0 && isOwner() ? Object.assign({}, SERVER0, { ip: '127.0.0.1:' + (SERVER0.ip.split(':')[1] || '27015') }) : SERVER0;
   let anon = store.get('mm_anon'); if (!anon) { anon = 'Игрок ' + (1000 + Math.floor(Math.random() * 9000)); store.set('mm_anon', anon); }
   const ui = {
     mode: () => (document.querySelector('input[name=mmmode]:checked') || {}).value || '1',
