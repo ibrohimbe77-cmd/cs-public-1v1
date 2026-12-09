@@ -73,6 +73,7 @@ input,select,textarea{background:rgba(0,0,0,.35)!important}select option{backgro
     <a href="#home">Главная</a>
     <a href="#rating">Рейтинг</a>
     <a href="#services">Услуги</a>
+    <a href="#vip">VIP</a>
     <a href="#loadout">Лоадаут</a>
     <a href="#skins">Скин недели</a>
     <a href="#rules">Правила</a>
@@ -101,6 +102,7 @@ main{padding:clamp(20px,3.5vw,48px);display:grid;gap:clamp(36px,5vw,64px);width:
   <a href="#find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Найти матч</a>
   <a href="#rating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Рейтинг</a>
   <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Услуги</a>
+  <a href="#vip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>VIP</a>
   <a href="#loadout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h13l3-3h2v4h-3l-2 2H9l-2 4H4l2-4H3z"/></svg>Лоадаут</a>
   <a href="#skins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>Скин недели</a>
   <a href="#rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Правила</a>
@@ -324,6 +326,29 @@ footer{position:relative;z-index:1;color:var(--mute);font-size:14px;text-align:c
 
 
 
+<style>
+.vip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.vp{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,transparent),rgba(255,255,255,.03));border:2px solid color-mix(in srgb,var(--c) 70%,transparent)}
+.vp h3{font-size:26px;color:var(--c)}.vp .price{font-family:"Russo One",sans-serif;font-size:32px;color:var(--gold)}.vp .price small{font-family:Rubik,sans-serif;font-size:15px;color:var(--mute)}
+.vp ul{margin:0;padding-inline-start:20px}.vp li{margin:4px 0}.vp .btn{margin-top:auto}
+.vip-act{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}.vip-act .f{flex:1 1 220px}
+#vipStatus{margin-top:12px;color:var(--mute)}#vipStatus b{color:var(--gold)}
+.sk-del{background:none;border:1px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;padding:4px 8px}
+.vip-tag{display:block;color:var(--gold);font-weight:700;font-size:14px}
+</style>
+<section class="card" id="vip">
+  <h2>VIP на uzz public</h2>
+  <p class="sub">Выбери статус, оплати — uzz пришлёт VIP-код в Telegram. Впиши код ниже, и статус включится на 7 дней.</p>
+  <div class="vip-grid">
+    <article class="vp" style="--c:#4fd18b"><h3>⭐ Лайт</h3><div class="price">20 000 сум <small>7 дней</small></div><ul><li>Значок ⭐ Лайт на сайте</li><li>3 скина в неделю в «Скин недели» вместо 1</li><li>Приоритет в поиске матча</li></ul><a class="btn" href="#challenge" data-buy="lite">Купить Лайт</a></article>
+    <article class="vp" style="--c:#f5c24b"><h3>👑 VIP</h3><div class="price">50 000 сум <small>7 дней</small></div><ul><li>Всё из Лайт</li><li>Значок 👑 VIP в матчах и на сайте</li><li>Без лимита скинов в «Скин недели»</li><li>Высший приоритет в поиске матча</li></ul><a class="btn" href="#challenge" data-buy="vip">Купить VIP</a></article>
+    <article class="vp" style="--c:#e5383b"><h3>🛡 Админ</h3><div class="price">90 000 сум <small>7 дней</small></div><ul><li>Всё из VIP</li><li>Значок 🛡 Админ</li><li>Удаляет спам и нарушителей в «Скин недели»</li><li>Помогает uzz проверять честность матчей по демо</li></ul><a class="btn" href="#challenge" data-buy="admin">Купить Админ</a></article>
+  </div>
+  <form class="vip-act" id="vipForm" novalidate><div class="f"><label for="vipCode">VIP-код</label><input id="vipCode" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Например: VIP-7K2Q9X"></div><button class="btn" id="vipBtn" type="submit">Активировать</button></form>
+  <p class="msg" id="vipMsg" hidden></p>
+  <p id="vipStatus"></p>
+</section>
+
 <section class="card" id="services">
   <h2>Услуги uzz</h2>
   <p class="sub">Сделаю для тебя рекламный ролик или сайт. Выбери услугу, опиши в форме, что нужно, и uzz напишет тебе в Telegram.</p>
@@ -456,12 +481,15 @@ const TG_TOKEN='9060565780:AAG0RrCIYgnyqPT6UIzX4AkSAz4bOGsAqf4',TG_CHAT='7735769
 const msg=(t,ok)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
 const fmtWhen=v=>{if(!v)return'не указано';const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
 const PLANS=[
+ {id:'lite',svc:1,vipp:1,name:'Лайт на 7 дней',price:20000,unit:'',tag:'',items:[]},
+ {id:'vip',svc:1,vipp:1,name:'VIP на 7 дней',price:50000,unit:'',tag:'',items:[]},
+ {id:'admin',svc:1,vipp:1,name:'Админ на 7 дней',price:90000,unit:'',tag:'',items:[]},
  {id:'reel',svc:1,name:'Рекламный ролик',price:30000,unit:'',tag:'Хит',items:['Вертикальное видео для Reels и TikTok','Музыка, эффекты и голос','Как реклама этого сайта']},
  {id:'site',svc:1,name:'Сайт для клана или игрока',price:100000,unit:'',tag:'',items:['Как этот сайт: меню, формы, дизайн','Заявки приходят в твой Telegram','Хостинг бесплатно']}];
 const fmtPrice=v=>v?v.toLocaleString('ru-RU')+' сум':'Бесплатно';
 const card=p=>`<article class="plan${(p.tag==='Популярно'||p.tag==='Хит')?' hot':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}<h3>${p.name}</h3><div class="price">${fmtPrice(p.price)} ${p.unit?`<small>${p.unit}</small>`:''}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul><a class="btn" href="#challenge" data-plan="${p.id}">${p.svc?'Заказать':p.priv?(p.team>1?'Записать команду':'Бросить вызов'):'Записаться'}</a></article>`;
-$('#servicesGrid').innerHTML=PLANS.filter(p=>p.svc).map(card).join('');
-$('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${i===0?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
+$('#servicesGrid').innerHTML=PLANS.filter(p=>p.svc&&!p.vipp).map(card).join('');
+$('#kindPills').innerHTML=PLANS.map((p,i)=>`<input type="radio" name="kind" id="k${i}" value="${p.id}" ${p.id==='reel'?'checked':''}><label for="k${i}">${p.name}${p.price?' · '+fmtPrice(p.price):''}</label>`).join('');
 const gameFields=()=>[$('#mapPills').parentElement,$('#wPills').parentElement,$('#score').parentElement,$('#nick').parentElement];
 function applyKind(){const pl=planOf(),svc=!!pl.svc,n=pl.team||1;gameFields().forEach(el=>el.hidden=svc);
  $('#mates').hidden=svc||n<2;$('#nickLabel').textContent=n>1?'Код дружбы капитана (твой)':'Твой код дружбы в CS2';
@@ -548,8 +576,9 @@ $('#form').addEventListener('submit',async e=>{
 <script>window.CS_SERVER=null;window.FB_CONFIG={databaseURL:'https://cs-public-1v1-default-rtdb.europe-west1.firebasedatabase.app',projectId:'cs-public-1v1'};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mm.js?v=10"></script>
-<script src="skins.js?v=1"></script>
+<script src="vip.js?v=1"></script>
+<script src="mm.js?v=11"></script>
+<script src="skins.js?v=2"></script>
 <script src="loadout.js?v=5"></script>
 </body>
 </html>
